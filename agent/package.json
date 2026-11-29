@@ -14,6 +14,7 @@
     "start": "node dist/main.js",
     "build": "tsc -p tsconfig.build.json && node --input-type=module -e \"import { cpSync } from 'node:fs'; cpSync('src/server/chat.html', 'dist/server/chat.html')\"",
     "ask": "tsx src/cli.ts",
+    "mcp": "tsx src/mcp.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -27,6 +28,7 @@
     "@langchain/google-genai": "^2.3.0",
     "@langchain/langgraph": "^1.0.0",
     "@langchain/openai": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "fastify": "^5.6.0",
     "zod": "^4.1.0"
   },

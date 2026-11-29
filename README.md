@@ -89,6 +89,31 @@ uv run bula-knowledge eval --workflow                          # avalia o RAG co
 uv run mlflow ui --backend-store-uri sqlite:///../data/mlflow.db
 ```
 
+## Servidor MCP
+
+As três tools também saem por um servidor MCP por stdio, para consultar a documentação indexada de dentro de um cliente como o Claude Code ou o Cursor. O cliente decide quando chamar e redige a resposta; o Bula só busca. Por isso a numeração `[n]` das fontes e o guardrail de saída, que ficam no grafo do agente, não vêm junto: cada resultado traz título e URL para o cliente citar.
+
+```bash
+cd agent
+pnpm build                        # gera dist/mcp.js
+```
+
+Na configuração do cliente (`.mcp.json` do Claude Code, `mcp.json` do Cursor), com o caminho absoluto:
+
+```json
+{
+  "mcpServers": {
+    "bula": { "command": "node", "args": ["/caminho/para/bula/agent/dist/mcp.js"] }
+  }
+}
+```
+
+Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem o `--silent`, o pnpm escreve o cabeçalho do script no stdout, que é o canal do protocolo, e o cliente não conecta.
+
+- O servidor lê o mesmo `.env` da raiz, mas não usa modelo de linguagem: ignora o `LLM_PROVIDER` e não exige a chave.
+- O `search_docs` precisa do serviço de conhecimento no ar, e o gasto fica nele. Se o serviço sobe com `LLM_PROVIDER` num provedor real, cada busca gasta tokens, porque o workflow de RAG reescreve e tria com o modelo. O gasto de cada chamada vai para o stderr do servidor MCP.
+- As instruções que o cliente recebe trazem o que está indexado, lido uma vez na subida, com tempo limite de 3 s. Se o serviço estiver fora do ar nesse momento, a lista sai vazia.
+
 ## Onde está cada coisa
 
 | Assunto | Onde |
@@ -98,6 +123,7 @@ uv run mlflow ui --backend-store-uri sqlite:///../data/mlflow.db
 | Integração com LLMs (Anthropic, OpenAI, Google) | [`agent/src/llm/models.ts`](agent/src/llm/models.ts), [`knowledge/src/bula_knowledge/llm.py`](knowledge/src/bula_knowledge/llm.py) |
 | Tools sobre APIs externas | [`agent/src/tools/`](agent/src/tools) |
 | API com streaming (SSE) | [`agent/src/server/app.ts`](agent/src/server/app.ts) |
+| Servidor MCP por stdio | [`agent/src/mcp/server.ts`](agent/src/mcp/server.ts), [`agent/src/mcp.ts`](agent/src/mcp.ts) |
 | Workflow de RAG em LangGraph (Python) | [`knowledge/src/bula_knowledge/rag/workflow.py`](knowledge/src/bula_knowledge/rag/workflow.py) |
 | Busca híbrida em SQL | [`knowledge/src/bula_knowledge/search.py`](knowledge/src/bula_knowledge/search.py) |
 | Esquema e pgvector | [`knowledge/src/bula_knowledge/db.py`](knowledge/src/bula_knowledge/db.py) |
@@ -119,6 +145,8 @@ uv run mlflow ui --backend-store-uri sqlite:///../data/mlflow.db
 **Todo laço tem teto fora do modelo.** O agente tem limite de chamadas por pergunta (`AGENT_MAX_STEPS`) e o RAG, de tentativas (`RAG_MAX_ATTEMPTS`). Ao bater o teto do agente, as chamadas de tool pendentes recebem um resultado de "não executada", para o histórico continuar válido no turno seguinte.
 
 **O histórico só recebe acréscimos.** Os modelos atuais da Anthropic amarram os blocos de raciocínio à conversa e recusam histórico editado. Por isso a resposta que o usuário vê fica separada das mensagens, o prompt de sistema não muda durante o processo e o custo de conversa longa é contido por um limite de turnos, não por corte de mensagens antigas.
+
+**MCP só na borda.** O agente chama as tools no mesmo processo. O servidor MCP existe para clientes de fora. Fazer o agente consumir as próprias tools por MCP somaria latência, um modo de falha e código, sem ganho.
 
 **Falha de LLM no RAG degrada, não derruba.** Se a reescrita ou a triagem falhar, o passo cai no comportamento sem LLM e a resposta sai marcada com `degraded: true`.
 
@@ -183,7 +211,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 - Conteúdo recuperado e resultado de API entram no prompt delimitados e marcados como dado de terceiros, e os dois prompts mandam não seguir instrução que venha dali.
 - Argumentos de tool vêm do modelo e são validados antes de virar URL (nome de pacote, `dono/repositório`). Os hosts das tools são fixos.
 - A URL da API da Anthropic é sempre explícita: uma `ANTHROPIC_BASE_URL` solta no ambiente não desvia a chave.
-- O serviço de conhecimento aceita um token entre serviços (`KNOWLEDGE_API_TOKEN`). A API pública tem limite de taxa, limite de tamanho e validação de entrada, e não devolve detalhe de erro interno.
+- O serviço de conhecimento aceita um token entre serviços (`KNOWLEDGE_API_TOKEN`). A API pública tem limite de taxa, limite de tamanho e validação de entrada, e não devolve detalhe de erro interno. O servidor MCP segue a mesma regra: erro inesperado chega ao cliente como `unexpected error`, e o detalhe vai para o stderr.
 - Fora do escopo: autenticação de usuário final e autorização por documento. O índice é público por definição.
 
 **Governança**
@@ -208,7 +236,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 75 testes
+cd agent && pnpm check                   # tipos, lint e 84 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -220,6 +248,7 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 - **Docker**: o `docker-compose.yml` e os dois `Dockerfile` foram escritos e ainda não foram construídos. O CI, este sim, roda lint, tipos e testes dos dois serviços a cada push, em Linux.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
+- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. Nenhum cliente real (Claude Code, Cursor) foi ligado a ele, então o bloco de configuração acima não foi testado. O `search_docs` também não foi chamado pelo MCP contra o serviço de conhecimento de verdade.
 - **Modo offline**: é uma demonstração sem LLM. A triagem vira um corte por distância e a pergunta em português perde qualidade.
 - **`pgserver`**: serve a desenvolvimento e teste. Produção usa um Postgres de verdade via `DATABASE_URL`.
 
