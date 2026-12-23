@@ -103,10 +103,15 @@ async function callTool(tool: AgentTool, args: unknown, logger: Logger): Promise
     return { content: [{ type: "text", text: note }], structuredContent: { items: [], note } };
   }
   // A mesma cerca do agente: o cliente MCP não tem o guardrail de saída do Bula, então o
-  // texto de terceiros precisa ao menos chegar delimitado e sem poder fechar a cerca.
-  const blocks = result.items.map(
-    (item) => `${neutralizeFence(item.title)}\nURL: ${item.url}\n${neutralizeFence(item.body)}`,
-  );
+  // texto de terceiros precisa ao menos chegar delimitado e sem poder fechar a cerca. O
+  // campo estruturado leva o mesmo título e corpo já neutralizados, para o cliente que o
+  // remontar em texto não reabrir a brecha.
+  const items = result.items.map((item) => ({
+    ...item,
+    title: neutralizeFence(item.title),
+    body: neutralizeFence(item.body),
+  }));
+  const blocks = items.map((item) => `${item.title}\nURL: ${item.url}\n${item.body}`);
   const text = fenceResult(tool.name, blocks);
-  return { content: [{ type: "text", text }], structuredContent: { items: result.items } };
+  return { content: [{ type: "text", text }], structuredContent: { items } };
 }
