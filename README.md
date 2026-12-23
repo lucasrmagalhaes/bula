@@ -238,7 +238,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 84 testes
+cd agent && pnpm check                   # tipos, lint e 104 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -247,10 +247,10 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 ## Limites e o que falta verificar
 
 - **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final do agente só foi conferida à mão, em nove perguntas. OpenAI e Google têm só a fábrica, nunca chamada.
-- **Docker**: o `docker-compose.yml` e os dois `Dockerfile` foram escritos e ainda não foram construídos. O CI, este sim, roda lint, tipos e testes dos dois serviços a cada push, em Linux.
+- **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. O compose nunca foi usado com um provedor real nem publicado num servidor.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
-- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. Nenhum cliente real (Claude Code, Cursor) foi ligado a ele, então o bloco de configuração acima não foi testado. O `search_docs` também não foi chamado pelo MCP contra o serviço de conhecimento de verdade.
+- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. No CI, o `search_docs` também é chamado pelo MCP contra o serviço de conhecimento de verdade, em modo offline. Nenhum cliente real (Claude Code, Cursor) foi ligado a ele, então o bloco de configuração acima não foi testado.
 - **Modo offline**: é uma demonstração sem LLM. A triagem vira um corte por distância e a pergunta em português perde qualidade.
 - **`pgserver`**: serve a desenvolvimento e teste. Produção usa um Postgres de verdade via `DATABASE_URL`.
 
