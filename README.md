@@ -203,7 +203,12 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 | Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 |
 
 - O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara, não um desvio sutil.
-- As cinco acusações foram lidas à mão, e nenhuma é uma API inventada. Uma é alarme falso (a versão do índice, que o agente conhece pelo prompt). Outra é real: o agente citou `register` com `prefix` do Fastify sem ter consultado nada. As outras três são detalhes ou exemplos além do texto dos trechos.
+- As cinco acusações foram conferidas uma a uma, e nenhuma é uma API inventada:
+  - **Erro de fato:** o agente disse que o `preSerialization` só roda quando há um objeto a serializar. A documentação lista exceções (`string`, `Buffer`, `stream` e `null`), e no Fastify 5.12.8 o hook também roda para número e booleano.
+  - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada.
+  - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos.
+  - **Rigor demais do juiz, duas vezes:** a versão do índice, que o agente conhece pelo prompt, e o resultado de um exemplo com `registry.get`, que a execução confirma.
+- Depois dessa rodada, o prompt do agente passou a tratar os três primeiros casos, o juiz passou a receber a lista do índice, e cinco casos fixos medem se ele acusa de menos ou de mais. **A tabela é anterior a essa mudança: o efeito dela ainda não foi medido com o modelo real.**
 - Gasto da rodada: 412 mil tokens de entrada e 26 mil de saída, em cerca de um minuto e meio. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
 
 ## Teste com o modelo real
@@ -255,7 +260,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 109 testes
+cd agent && pnpm check                   # tipos, lint e 110 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
