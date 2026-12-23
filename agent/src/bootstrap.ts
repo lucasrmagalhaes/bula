@@ -15,7 +15,11 @@ export interface Runtime {
   agent: Agent;
   knowledge: KnowledgeApi;
   indexed: string[];
+  listIndexed: () => Promise<string[]>;
 }
+
+/** A rota de saúde não pode ficar presa a um serviço de conhecimento lento. */
+const HEALTH_TIMEOUT_MS = 1_000;
 
 /**
  * Lê o que está indexado para pôr no prompt de sistema.
@@ -91,5 +95,10 @@ export async function createRuntime(
       );
     },
   });
-  return { agent, knowledge, indexed };
+  const probe = new KnowledgeClient({
+    baseUrl: config.knowledge.url,
+    token: config.knowledge.token,
+    timeoutMs: Math.min(HEALTH_TIMEOUT_MS, config.knowledge.timeoutMs),
+  });
+  return { agent, knowledge, indexed, listIndexed: () => loadIndexed(probe, { waitMs: 0 }) };
 }

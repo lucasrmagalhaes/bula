@@ -20,12 +20,14 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from bula_knowledge.api import build_deps
 from bula_knowledge.config import get_settings
 
 HERE = Path(__file__).parent
+WORKERS = 4
 
 
 def load(path: Path) -> list[dict]:
@@ -65,9 +67,16 @@ def run_workflow(deps, settings, cases: list[dict], *, verbose: bool) -> int:
     totals = {"crua": 0, "crua_2k": 0, "reescrita_2k": 0, "triagem": 0}
     tokens = {"input_tokens": 0, "output_tokens": 0}
     degraded = 0
-    for case in cases:
+    crossing = {"casos": 0, "triagem": 0}
+
+    def measure(case: dict) -> tuple[list[str], dict]:
         raw = [chunk.url for chunk in deps.searcher.search(case["question"], k=top * 2)[0]]
-        state = deps.workflow.invoke(case["question"])
+        return raw, deps.workflow.invoke(case["question"])
+
+    # O tempo é quase todo espera pela API; o map devolve na ordem dos casos.
+    with ThreadPoolExecutor(WORKERS) as executor:
+        measured = list(executor.map(measure, cases))
+    for case, (raw, state) in zip(cases, measured, strict=True):
         hits = {
             "crua": covered(case, raw[:top]),
             "crua_2k": covered(case, raw),
@@ -76,6 +85,9 @@ def run_workflow(deps, settings, cases: list[dict], *, verbose: bool) -> int:
         }
         for name, hit in hits.items():
             totals[name] += all(hit)
+        if not case.get("single_doc"):
+            crossing["casos"] += 1
+            crossing["triagem"] += all(hits["triagem"])
         usage = state.get("usage", {})
         for name in tokens:
             tokens[name] += int(usage.get(name, 0))
@@ -97,6 +109,7 @@ def run_workflow(deps, settings, cases: list[dict], *, verbose: bool) -> int:
                 "k": top,
                 "cases": len(cases),
                 **totals,
+                "sem_single_doc": crossing,
                 "degradadas": degraded,
                 **tokens,
             }

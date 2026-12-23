@@ -51,6 +51,33 @@ describe("API HTTP", () => {
     });
   });
 
+  it("GET /health consulta o índice enquanto a lista da subida está vazia", async () => {
+    const config = loadConfig({ LOG_LEVEL: "silent" });
+    const answers = [[], ["Zod v4.6.7"]];
+    let calls = 0;
+    const agent = new Agent({
+      model: new ScriptedChatModel([]),
+      tools: [],
+      systemPrompt: "p",
+      maxSteps: 1,
+      maxTurns: 1,
+    });
+    const server = await buildApp({
+      agent,
+      config,
+      indexed: [],
+      listIndexed: () => Promise.resolve(answers[calls++] ?? []),
+    });
+    app = server;
+    const read = async () =>
+      (await server.inject({ url: "/health" })).json<{ indexed: string[] }>().indexed;
+    expect(await read()).toEqual([]);
+    expect(await read()).toEqual(["Zod v4.6.7"]);
+    // Achou: não pergunta de novo.
+    expect(await read()).toEqual(["Zod v4.6.7"]);
+    expect(calls).toBe(2);
+  });
+
   it("POST /v1/chat responde com fontes e devolve o id da conversa", async () => {
     const response = await (await start(answered)).inject({
       method: "POST",

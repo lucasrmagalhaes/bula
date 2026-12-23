@@ -20,6 +20,8 @@ export interface AppDeps {
   agent: Agent;
   config: Config;
   indexed: string[];
+  /** Consulta o índice agora. Usado enquanto a lista da subida está vazia. */
+  listIndexed?: () => Promise<string[]>;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -55,11 +57,17 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     done();
   });
 
-  app.get("/health", () => ({
-    status: "ok",
-    llm: { provider: config.llm.provider, model: config.llm.model || null },
-    indexed: deps.indexed,
-  }));
+  let indexed = deps.indexed;
+  app.get("/health", async () => {
+    // O agente pode ter subido antes do serviço de conhecimento. O prompt fica como está,
+    // mas quem olha a saúde precisa ver o índice que a busca já usa.
+    if (indexed.length === 0 && deps.listIndexed) indexed = await deps.listIndexed();
+    return {
+      status: "ok",
+      llm: { provider: config.llm.provider, model: config.llm.model || null },
+      indexed,
+    };
+  });
 
   app.get("/", async (_request, reply) => {
     return reply
