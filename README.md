@@ -62,7 +62,9 @@ pnpm install
 pnpm dev                          # http://127.0.0.1:8200
 ```
 
-Abra `http://127.0.0.1:8200` para a página de chat, ou pergunte pelo terminal:
+Abra `http://127.0.0.1:8200` para a página de chat. Abaixo de cada resposta, "Como cheguei aqui" mostra as consultas que a reescrita gerou, quantos trechos a triagem aprovou e o tempo de cada etapa. Suba o serviço de conhecimento antes do agente: a lista do índice entra no prompt na subida, e o agente espera só 20 s por ela.
+
+Ou pergunte pelo terminal:
 
 ```bash
 pnpm ask "Como valido um email com o Zod?"
