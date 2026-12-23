@@ -160,7 +160,7 @@ function badRequest(reply: FastifyReply, error: z.ZodError): FastifyReply {
 function payload(event: AgentEvent): unknown {
   if (event.type === "done") return event.result;
   if (event.type === "token") return { text: event.text };
-  return { node: event.node, tools: event.tools };
+  return { node: event.node, tools: event.tools, searches: event.searches };
 }
 
 function summary(result: Extract<AgentEvent, { type: "done" }>["result"]): object {

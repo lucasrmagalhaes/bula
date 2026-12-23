@@ -26,7 +26,7 @@ import {
   type BaseCheckpointSaver,
 } from "@langchain/langgraph";
 import { fenceResult, neutralizeFence } from "../tools/fence.js";
-import { ToolError, type AgentTool, type SourceItem } from "../tools/types.js";
+import { ToolError, type AgentTool, type SearchTrace, type SourceItem } from "../tools/types.js";
 import { fixed, judge, type Source, type Verdict } from "./guardrails.js";
 
 export interface Usage {
@@ -34,6 +34,14 @@ export interface Usage {
   outputTokens: number;
   llmCalls: number;
 }
+
+/** Uma busca feita no passo de tools, com a pergunta que o agente mandou. */
+export interface SearchStep extends SearchTrace {
+  tool: string;
+  question: string;
+}
+
+const TRACE_TEXT_MAX = 300;
 
 export interface TurnState {
   requestId: string;
@@ -61,6 +69,8 @@ export const AgentState = Annotation.Root({
   }),
   turn: Annotation<TurnState>({ reducer: (_current, update) => update, default: emptyTurn }),
   final: Annotation<Verdict | null>({ reducer: (_current, update) => update, default: () => null }),
+  // Bastidor do último passo de tools. Sai no evento de passo; o modelo não lê.
+  searches: Annotation<SearchStep[]>({ reducer: (_current, update) => update, default: () => [] }),
 });
 
 type State = typeof AgentState.State;
@@ -122,6 +132,7 @@ export function buildAgentGraph(deps: GraphDeps) {
     const added: Source[] = [];
     let usage = state.turn.usage;
     let errors = 0;
+    const searches: SearchStep[] = [];
     const messages = calls.map((call, index) => {
       const outcome = outcomes[index];
       if (!outcome || outcome.error !== undefined) {
@@ -132,6 +143,15 @@ export function buildAgentGraph(deps: GraphDeps) {
         return toolMessage(call, `Tool failed: ${outcome?.error ?? "unknown error"}`, "error");
       }
       if (outcome.usage) usage = addUsage(usage, outcome.usage);
+      if (outcome.trace) {
+        const question = typeof call.args.question === "string" ? call.args.question : "";
+        searches.push({
+          ...outcome.trace,
+          tool: call.name,
+          question: question.slice(0, TRACE_TEXT_MAX),
+          queries: outcome.trace.queries.map((query) => query.slice(0, TRACE_TEXT_MAX)),
+        });
+      }
       if (outcome.items.length === 0) {
         return toolMessage(call, outcome.note ?? "No results.", "success");
       }
@@ -151,6 +171,7 @@ export function buildAgentGraph(deps: GraphDeps) {
     return {
       messages,
       sources: added,
+      searches,
       turn: {
         ...state.turn,
         toolCalls: state.turn.toolCalls + calls.length,
@@ -211,7 +232,7 @@ interface ToolCall {
 
 type ToolOutcome =
   | { error: string; cause?: unknown }
-  | { error?: undefined; items: SourceItem[]; note?: string; usage?: Usage };
+  | { error?: undefined; items: SourceItem[]; note?: string; usage?: Usage; trace?: SearchTrace };
 
 async function runTool(
   tool: AgentTool | undefined,

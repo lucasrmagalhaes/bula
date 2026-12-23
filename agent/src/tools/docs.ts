@@ -43,11 +43,20 @@ export function searchDocsTool(knowledge: KnowledgeApi): AgentTool<typeof schema
         outputTokens: result.usage.output_tokens,
         llmCalls: result.usage.llm_calls,
       };
+      const trace = {
+        queries: result.queries,
+        attempts: result.attempts,
+        passages: result.chunks.length,
+        mode: result.mode,
+        degraded: result.degraded,
+        timingsMs: result.timings_ms,
+      };
       if (result.status === "no_context") {
         return {
           items: [],
           note: "No relevant passage was found in the indexed documentation for this question.",
           usage,
+          trace,
         };
       }
       return {
@@ -58,6 +67,7 @@ export function searchDocsTool(knowledge: KnowledgeApi): AgentTool<typeof schema
           body: chunk.content,
         })),
         usage,
+        trace,
       };
     },
   };

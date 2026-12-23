@@ -238,6 +238,22 @@ describe("agente", () => {
       "step:finish",
     ]);
     expect(events.find((event) => event.type === "step")).toMatchObject({ tools: ["search_docs"] });
+    // O passo de tools leva o bastidor da busca, para a página mostrar como chegou à resposta.
+    const toolsStep = events.find((event) => event.type === "step" && event.node === "tools");
+    expect(toolsStep).toMatchObject({
+      searches: [
+        {
+          tool: "search_docs",
+          question: "hooks",
+          queries: ["q"],
+          attempts: 1,
+          passages: 1,
+          mode: "llm",
+          degraded: false,
+          timingsMs: { total: 12 },
+        },
+      ],
+    });
     const streamed = events.flatMap((event) => (event.type === "token" ? [event.text] : []));
     expect(streamed.length).toBeGreaterThan(1);
     expect(streamed.join("")).toBe("Roda antes do parse [1].");

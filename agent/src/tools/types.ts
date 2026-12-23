@@ -8,6 +8,20 @@ export interface SourceItem {
   body: string;
 }
 
+/**
+ * Bastidor de uma busca: o que o workflow de RAG fez para chegar aos trechos. É para quem
+ * mostra a conversa; nunca entra na mensagem que o modelo lê.
+ */
+export interface SearchTrace {
+  queries: string[];
+  attempts: number;
+  /** Trechos que a triagem aprovou. */
+  passages: number;
+  mode: "llm" | "offline";
+  degraded: boolean;
+  timingsMs: Record<string, number>;
+}
+
 export interface ToolResult {
   /** Fontes citáveis. Vazio quando a tool não achou nada. */
   items: SourceItem[];
@@ -15,6 +29,7 @@ export interface ToolResult {
   note?: string;
   /** Tokens gastos por LLM dentro da tool (o workflow de RAG usa um). */
   usage?: { inputTokens: number; outputTokens: number; llmCalls: number };
+  trace?: SearchTrace;
 }
 
 export interface ToolContext {

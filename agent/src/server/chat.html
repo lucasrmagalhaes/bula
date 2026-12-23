@@ -109,6 +109,27 @@
       .sources a {
         color: var(--accent);
       }
+      .trace {
+        margin: 10px 0 0;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .trace summary {
+        cursor: pointer;
+      }
+      .trace .search {
+        margin: 8px 0 0;
+        padding-left: 10px;
+        border-left: 2px solid var(--line);
+        overflow-wrap: anywhere;
+      }
+      .trace p,
+      .trace ul {
+        margin: 2px 0;
+      }
+      .trace ul {
+        padding-left: 18px;
+      }
       .meta {
         margin: 10px 0 0;
         color: var(--muted);
@@ -257,6 +278,7 @@
           }
           turn.root.append(list);
         }
+        if (turn.searches.length) turn.root.append(renderTrace(turn.searches));
         const usage = result.usage;
         const cost = usage.costUsd === undefined ? "" : ` · US$ ${usage.costUsd.toFixed(4)}`;
         turn.root.append(
@@ -269,12 +291,42 @@
         );
       }
 
+      const STAGES = { rewrite: "reescrita", retrieve: "busca", grade: "triagem" };
+
+      // Tudo aqui entra como texto: as consultas e a pergunta vêm do modelo e de terceiros.
+      function renderTrace(searches) {
+        const details = element("details", "trace");
+        const label = searches.length === 1 ? "1 busca" : `${searches.length} buscas`;
+        details.append(element("summary", "", `Como cheguei aqui (${label})`));
+        for (const search of searches) {
+          const block = element("div", "search");
+          block.append(element("p", "", `Pergunta enviada à busca: ${search.question}`));
+          block.append(element("p", "", "Consultas geradas pela reescrita:"));
+          const list = element("ul");
+          for (const query of search.queries) list.append(element("li", "", query));
+          block.append(list);
+          const timings = Object.entries(STAGES)
+            .filter(([stage]) => typeof search.timingsMs[stage] === "number")
+            .map(([stage, name]) => `${name} ${Math.round(search.timingsMs[stage])} ms`);
+          const facts = [
+            `${search.passages} trecho(s) aprovado(s) pela triagem`,
+            `${search.attempts} tentativa(s)`,
+            search.mode === "llm" ? "com LLM" : "sem LLM",
+          ];
+          if (search.degraded) facts.push("modo degradado");
+          block.append(element("p", "", facts.concat(timings).join(" · ")));
+          details.append(block);
+        }
+        return details;
+      }
+
       async function ask(message) {
         const root = element("article", "turn");
         const turn = {
           root,
           steps: element("p", "steps", "enviando…"),
           answer: element("p", "answer draft"),
+          searches: [],
         };
         root.append(element("p", "question", message), turn.steps, turn.answer);
         log.append(root);
@@ -305,6 +357,7 @@
             if (event === "step") {
               turn.steps.textContent = data.tools ? `consultando ${data.tools.join(", ")}…` : `${STEPS[data.node] ?? data.node}…`;
               if (data.node === "tools") turn.answer.textContent = "";
+              if (Array.isArray(data.searches)) turn.searches.push(...data.searches);
             } else if (event === "token") {
               turn.answer.textContent += data.text;
             } else if (event === "done") {
