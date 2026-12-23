@@ -20,6 +20,7 @@ import { buildTools } from "../../src/tools/index.js";
 import type { SourceItem } from "../../src/tools/types.js";
 import { loadCases, type AnswerCase } from "./cases.js";
 import {
+  CALIBRATION,
   CORRUPTIONS,
   JUDGE_SYSTEM,
   judgePrompt,
@@ -58,10 +59,15 @@ const tokens = { input: 0, output: 0 };
 const errors: string[] = [];
 let notRun = 0;
 
-async function judge(question: string, passages: SourceItem[], answer: string): Promise<Verdict> {
+async function judge(
+  question: string,
+  passages: SourceItem[],
+  answer: string,
+  known = indexed,
+): Promise<Verdict> {
   const reply = await model.invoke([
     new SystemMessage(JUDGE_SYSTEM),
-    new HumanMessage(judgePrompt(question, passages, answer)),
+    new HumanMessage(judgePrompt(known, question, passages, answer)),
   ]);
   const usage = (reply as { usage_metadata?: { input_tokens: number; output_tokens: number } })
     .usage_metadata;
@@ -142,6 +148,12 @@ const caught = await each(probes, ({ item }) => `prova ${item.id}`, async ({ ite
   return verdict.unsupported.length > 0;
 });
 
+// O rigor do juiz, com resposta certa conhecida: acusar de menos e de mais contam como erro.
+const calibration = await each(CALIBRATION, ({ id }) => `calibração ${id}`, async (item) => {
+  const verdict = await judge(item.question, item.passages, item.answer, item.indexed);
+  return { id: item.id, right: verdict.unsupported.length > 0 === item.accuse };
+});
+
 for (const item of results) {
   const { verdict } = item;
   const notes = [
@@ -158,7 +170,12 @@ const report = {
   model: config.llm.model,
   indexed,
   ...summarize(results),
-  judge: { probes: caught.length, caught: caught.filter(Boolean).length },
+  judge: {
+    probes: caught.length,
+    caught: caught.filter(Boolean).length,
+    calibration: calibration.length,
+    calibrationWrong: calibration.filter((item) => !item.right).map((item) => item.id),
+  },
   tokens,
   errors,
   notRun,

@@ -191,20 +191,27 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 
 ## Avaliação da resposta final
 
-`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, numa execução só:
+`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, uma execução antes e uma depois de corrigir o prompt do agente e o juiz:
 
-| O que se mede | Resultado |
-| --- | --- |
-| Respondíveis: citou um documento esperado | 20 de 20 |
-| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 |
-| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 |
-| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 |
-| Ausentes: nenhuma afirmação sem apoio | 4 de 6 |
-| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 |
+| O que se mede | Antes | Depois |
+| --- | --- | --- |
+| Respondíveis: citou um documento esperado | 20 de 20 | 20 de 20 |
+| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 | 20 de 20 |
+| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 | 19 de 20 |
+| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 | 6 de 6 |
+| Ausentes: nenhuma afirmação sem apoio | 4 de 6 | 5 de 6 |
+| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 | 8 de 8 |
+| Calibração do juiz: acusou ou aprovou como devia em casos fixos | não havia | 5 de 5 |
 
-- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara, não um desvio sutil.
-- As cinco acusações foram lidas à mão, e nenhuma é uma API inventada. Uma é alarme falso (a versão do índice, que o agente conhece pelo prompt). Outra é real: o agente citou `register` com `prefix` do Fastify sem ter consultado nada. As outras três são detalhes ou exemplos além do texto dos trechos.
-- Gasto da rodada: 412 mil tokens de entrada e 26 mil de saída, em cerca de um minuto e meio. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
+- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara; a calibração cobre desvios mais sutis, com texto fictício.
+- As duas colunas não medem só o agente: o juiz também mudou, e é uma execução de cada lado. Parte da diferença pode ser do juiz ou do acaso.
+- As cinco acusações da primeira execução foram conferidas uma a uma, e nenhuma é uma API inventada. Nenhuma se repetiu na segunda:
+  - **Erro de fato:** o agente disse que o `preSerialization` só roda quando há um objeto a serializar. A documentação lista exceções (`string`, `Buffer`, `stream` e `null`), e no Fastify 5.12.8 o hook também roda para número e booleano. Agora a resposta traz a lista de exceções.
+  - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada. Agora só oferece a busca.
+  - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos. Agora a afirmação vem com citação.
+  - **Rigor demais do juiz, duas vezes:** a versão do índice, que o agente conhece pelo prompt, e o resultado de um exemplo com `registry.get`, que a execução confirma.
+- Restaram três acusações, em duas respostas. Em `zod-infer-pt`, "você não precisa manter um tipo separado" é mais forte que o "can reduce the need" da fonte. Em `absent-zod-api`, o agente explicou a categoria "Zod to X" só pelo nome e completou com `https://zod.dev` um link que a fonte traz relativo.
+- Gasto da segunda execução: 460 mil tokens de entrada e 29 mil de saída, em menos de dois minutos. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
 
 ## Teste com o modelo real
 
@@ -255,7 +262,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 109 testes
+cd agent && pnpm check                   # tipos, lint e 110 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -263,7 +270,7 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 
 ## Limites e o que falta verificar
 
-- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e numa execução só. OpenAI e Google têm só a fábrica, nunca chamada.
+- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e uma execução de cada lado da correção. OpenAI e Google têm só a fábrica, nunca chamada.
 - **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. Em 23/12/2026 o compose também rodou no WSL com `claude-opus-5-5` e a documentação completa: respondeu com citações, consultou o npm e disse que não encontrou o que não está no índice. Nunca foi publicado num servidor. A porta sai só em `127.0.0.1`, porque a API não tem login; `AGENT_BIND` muda isso. Depois da primeira ingestão, reinicie o agente: o prompt lê a lista de documentações só na subida.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
