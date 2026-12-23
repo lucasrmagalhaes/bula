@@ -25,6 +25,7 @@ import {
   StateGraph,
   type BaseCheckpointSaver,
 } from "@langchain/langgraph";
+import { fenceResult, neutralizeFence } from "../tools/fence.js";
 import { ToolError, type AgentTool, type SourceItem } from "../tools/types.js";
 import { fixed, judge, type Source, type Verdict } from "./guardrails.js";
 
@@ -142,13 +143,9 @@ export function buildAgentGraph(deps: GraphDeps) {
           numbered.set(key, n);
           added.push({ n, kind: item.kind, title: item.title, url: item.url, key });
         }
-        return `[${n}] ${item.title}\nURL: ${item.url}\n${item.body}`;
+        return `[${n}] ${neutralizeFence(item.title)}\nURL: ${item.url}\n${neutralizeFence(item.body)}`;
       });
-      return toolMessage(
-        call,
-        `<result tool="${call.name}">\n${blocks.join("\n\n")}\n</result>`,
-        "success",
-      );
+      return toolMessage(call, fenceResult(call.name, blocks), "success");
     });
 
     return {
