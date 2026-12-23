@@ -88,7 +88,7 @@ describe("servidor MCP", () => {
     expect(result.content).toEqual([
       {
         type: "text",
-        text: `Hooks › onRequest\nURL: ${HOOKS_CHUNK.url}\n${HOOKS_CHUNK.content}`,
+        text: `<result tool="search_docs">\nHooks › onRequest\nURL: ${HOOKS_CHUNK.url}\n${HOOKS_CHUNK.content}\n</result>`,
       },
     ]);
     // O gasto do workflow de RAG vai para o registro, não para o cliente.
