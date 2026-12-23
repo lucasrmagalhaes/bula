@@ -4,6 +4,7 @@
 #   cp .env.example .env            # preencha a chave do provedor
 #   docker compose up --build -d
 #   docker compose run --rm knowledge bula-knowledge ingest
+#   docker compose restart agent    # o prompt lê a lista de documentações só na subida
 #
 # Defina POSTGRES_PASSWORD e KNOWLEDGE_API_TOKEN no .env antes de expor isto a qualquer rede.
 services:
@@ -42,7 +43,9 @@ services:
       KNOWLEDGE_URL: http://knowledge:8100
       AGENT_HOST: 0.0.0.0
     ports:
-      - "8200:8200"
+      # Só nesta máquina: a API não tem login e cada pergunta gasta a chave do provedor.
+      # AGENT_BIND=0.0.0.0 abre para a rede; ponha um proxy com autenticação na frente.
+      - "${AGENT_BIND:-127.0.0.1}:8200:8200"
     depends_on:
       knowledge:
         condition: service_healthy
