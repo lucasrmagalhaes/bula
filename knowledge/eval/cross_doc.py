@@ -5,6 +5,10 @@ aparecem entre os k primeiros. É o teste que decide se vale montar um grafo: se
 híbrida já cobre, o grafo não tem onde ganhar.
 
     uv run --all-extras python eval/cross_doc.py -k 5 -k 10
+    uv run --all-extras python eval/cross_doc.py -k 10 --decompose
+
+Com `--decompose`, cada pergunta vira as duas buscas do campo `sub`, cada uma com metade
+do k, e os resultados se intercalam. O orçamento de trechos é o mesmo da busca única.
 """
 
 from __future__ import annotations
@@ -25,11 +29,29 @@ def load(path: Path) -> list[dict]:
     return [json.loads(line) for line in kept]
 
 
+def retrieve(searcher, case: dict, k: int, mode: str, *, decompose: bool) -> list[str]:
+    if not decompose:
+        return [chunk.url for chunk in searcher.search(case["question"], k=k, mode=mode)[0]]
+    half = k // 2
+    lists = [
+        [chunk.url for chunk in searcher.search(query, k=half, mode=mode)[0]]
+        for query in case["sub"]
+    ]
+    # Intercala as duas listas e tira repetidos, sem passar de k.
+    merged: list[str] = []
+    for pair in zip(*lists, strict=False):
+        merged.extend(url for url in pair if url not in merged)
+    for rest in lists:
+        merged.extend(url for url in rest if url not in merged)
+    return merged[:k]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("-k", type=int, action="append")
     parser.add_argument("--modes", default="hybrid,vector,lexical")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--decompose", action="store_true")
     args = parser.parse_args()
     ks = sorted(args.k or [5, 10])
     cases = load(HERE / "cross_doc.jsonl")
@@ -38,15 +60,11 @@ def main() -> int:
     try:
         deps.searcher.search("warm up", k=1)
         for mode in args.modes.split(","):
-            chunks_by_case = {
-                case["id"]: deps.searcher.search(case["question"], k=max(ks), mode=mode)[0]
-                for case in cases
-            }
             for k in ks:
                 full = partial = 0
                 misses = []
                 for case in cases:
-                    urls = [chunk.url for chunk in chunks_by_case[case["id"]][:k]]
+                    urls = retrieve(deps.searcher, case, k, mode, decompose=args.decompose)
                     hit = [
                         any(fragment in url for url in urls for fragment in group)
                         for group in case["expect_all"]
@@ -60,6 +78,7 @@ def main() -> int:
                         {
                             "mode": mode,
                             "k": k,
+                            "decompose": args.decompose,
                             "cases": len(cases),
                             "todos_os_documentos": full,
                             "ao_menos_um": partial,
