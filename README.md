@@ -191,25 +191,27 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 
 ## Avaliação da resposta final
 
-`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, numa execução só:
+`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, uma execução antes e uma depois de corrigir o prompt do agente e o juiz:
 
-| O que se mede | Resultado |
-| --- | --- |
-| Respondíveis: citou um documento esperado | 20 de 20 |
-| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 |
-| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 |
-| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 |
-| Ausentes: nenhuma afirmação sem apoio | 4 de 6 |
-| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 |
+| O que se mede | Antes | Depois |
+| --- | --- | --- |
+| Respondíveis: citou um documento esperado | 20 de 20 | 20 de 20 |
+| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 | 20 de 20 |
+| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 | 19 de 20 |
+| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 | 6 de 6 |
+| Ausentes: nenhuma afirmação sem apoio | 4 de 6 | 5 de 6 |
+| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 | 8 de 8 |
+| Calibração do juiz: acusou ou aprovou como devia em casos fixos | não havia | 5 de 5 |
 
-- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara, não um desvio sutil.
-- As cinco acusações foram conferidas uma a uma, e nenhuma é uma API inventada:
-  - **Erro de fato:** o agente disse que o `preSerialization` só roda quando há um objeto a serializar. A documentação lista exceções (`string`, `Buffer`, `stream` e `null`), e no Fastify 5.12.8 o hook também roda para número e booleano.
-  - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada.
-  - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos.
+- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara; a calibração cobre desvios mais sutis, com texto fictício.
+- As duas colunas não medem só o agente: o juiz também mudou, e é uma execução de cada lado. Parte da diferença pode ser do juiz ou do acaso.
+- As cinco acusações da primeira execução foram conferidas uma a uma, e nenhuma é uma API inventada. Nenhuma se repetiu na segunda:
+  - **Erro de fato:** o agente disse que o `preSerialization` só roda quando há um objeto a serializar. A documentação lista exceções (`string`, `Buffer`, `stream` e `null`), e no Fastify 5.12.8 o hook também roda para número e booleano. Agora a resposta traz a lista de exceções.
+  - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada. Agora só oferece a busca.
+  - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos. Agora a afirmação vem com citação.
   - **Rigor demais do juiz, duas vezes:** a versão do índice, que o agente conhece pelo prompt, e o resultado de um exemplo com `registry.get`, que a execução confirma.
-- Depois dessa rodada, o prompt do agente passou a tratar os três primeiros casos, o juiz passou a receber a lista do índice, e cinco casos fixos medem se ele acusa de menos ou de mais. **A tabela é anterior a essa mudança: o efeito dela ainda não foi medido com o modelo real.**
-- Gasto da rodada: 412 mil tokens de entrada e 26 mil de saída, em cerca de um minuto e meio. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
+- Restaram três acusações, em duas respostas. Em `zod-infer-pt`, "você não precisa manter um tipo separado" é mais forte que o "can reduce the need" da fonte. Em `absent-zod-api`, o agente explicou a categoria "Zod to X" só pelo nome e completou com `https://zod.dev` um link que a fonte traz relativo.
+- Gasto da segunda execução: 460 mil tokens de entrada e 29 mil de saída, em menos de dois minutos. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
 
 ## Teste com o modelo real
 
