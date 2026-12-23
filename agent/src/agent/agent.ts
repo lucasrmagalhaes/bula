@@ -11,7 +11,7 @@ import type { BaseChatModel } from "@langchain/core/language_models/chat_models"
 import { AIMessage, AIMessageChunk, HumanMessage } from "@langchain/core/messages";
 import { MemorySaver } from "@langchain/langgraph";
 import type { AgentTool } from "../tools/types.js";
-import { buildAgentGraph, type Usage } from "./graph.js";
+import { buildAgentGraph, type SearchStep, type Usage } from "./graph.js";
 import type { Outcome, Verdict } from "./guardrails.js";
 
 export interface Citation {
@@ -33,7 +33,7 @@ export interface ChatResult {
 }
 
 export type AgentEvent =
-  | { type: "step"; node: string; tools?: string[] }
+  | { type: "step"; node: string; tools?: string[]; searches?: SearchStep[] }
   | { type: "token"; text: string }
   | { type: "done"; result: ChatResult };
 
@@ -122,7 +122,12 @@ export class Agent {
         }
         for (const [node, update] of Object.entries(payload as Record<string, unknown>)) {
           if (node === "begin") continue;
-          yield { type: "step", node, tools: requestedTools(node, update) };
+          yield {
+            type: "step",
+            node,
+            tools: requestedTools(node, update),
+            searches: finishedSearches(node, update),
+          };
         }
       }
 
@@ -188,6 +193,12 @@ export class Agent {
       await this.checkpointer.deleteThread(oldest);
     }
   }
+}
+
+function finishedSearches(node: string, update: unknown): SearchStep[] | undefined {
+  if (node !== "tools") return undefined;
+  const searches = (update as { searches?: SearchStep[] } | null)?.searches ?? [];
+  return searches.length > 0 ? searches : undefined;
 }
 
 function requestedTools(node: string, update: unknown): string[] | undefined {
