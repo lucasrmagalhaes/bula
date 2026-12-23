@@ -270,7 +270,7 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 
 ## Limites e o que falta verificar
 
-- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e numa execução só. OpenAI e Google têm só a fábrica, nunca chamada.
+- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e uma execução de cada lado da correção. OpenAI e Google têm só a fábrica, nunca chamada.
 - **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. Em 23/12/2026 o compose também rodou no WSL com `claude-opus-5-5` e a documentação completa: respondeu com citações, consultou o npm e disse que não encontrou o que não está no índice. Nunca foi publicado num servidor. A porta sai só em `127.0.0.1`, porque a API não tem login; `AGENT_BIND` muda isso. Depois da primeira ingestão, reinicie o agente: o prompt lê a lista de documentações só na subida.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
