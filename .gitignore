@@ -32,3 +32,4 @@ Thumbs.db
 
 # resultados do red team: trazem o texto das respostas do modelo
 agent/test/redteam/results/
+agent/test/answers/results/

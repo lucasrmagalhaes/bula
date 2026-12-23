@@ -51,9 +51,9 @@ describe("API HTTP", () => {
     });
   });
 
-  it("GET /health consulta o índice enquanto a lista da subida está vazia", async () => {
+  it("GET /health acompanha o índice, mesmo lido no meio da ingestão", async () => {
     const config = loadConfig({ LOG_LEVEL: "silent" });
-    const answers = [[], ["Zod v4.6.7"]];
+    const answers = [[], ["Zod v4.6.7"], ["Fastify v5.12.8", "Zod v4.6.7"]];
     let calls = 0;
     const agent = new Agent({
       model: new ScriptedChatModel([]),
@@ -73,9 +73,10 @@ describe("API HTTP", () => {
       (await server.inject({ url: "/health" })).json<{ indexed: string[] }>().indexed;
     expect(await read()).toEqual([]);
     expect(await read()).toEqual(["Zod v4.6.7"]);
-    // Achou: não pergunta de novo.
-    expect(await read()).toEqual(["Zod v4.6.7"]);
-    expect(calls).toBe(2);
+    // A segunda fonte entrou depois, e uma consulta que falha não apaga o que já se sabia.
+    expect(await read()).toEqual(["Fastify v5.12.8", "Zod v4.6.7"]);
+    expect(await read()).toEqual(["Fastify v5.12.8", "Zod v4.6.7"]);
+    expect(calls).toBe(4);
   });
 
   it("POST /v1/chat responde com fontes e devolve o id da conversa", async () => {

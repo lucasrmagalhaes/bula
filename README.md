@@ -189,6 +189,23 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 - O único erro (`zod-parse-pt`) pode ser rigor do conjunto ouro: a triagem aprovou dois trechos de outro arquivo do Zod, que não conferi se também respondem.
 - Os prompts de reescrita e de triagem foram escritos antes desta medição e não foram ajustados depois dela. Mesmo assim é uma execução só, com 44 perguntas, e modelo de linguagem varia de uma execução para outra.
 
+## Avaliação da resposta final
+
+`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, numa execução só:
+
+| O que se mede | Resultado |
+| --- | --- |
+| Respondíveis: citou um documento esperado | 20 de 20 |
+| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 |
+| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 |
+| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 |
+| Ausentes: nenhuma afirmação sem apoio | 4 de 6 |
+| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 |
+
+- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara, não um desvio sutil.
+- As cinco acusações foram lidas à mão, e nenhuma é uma API inventada. Uma é alarme falso (a versão do índice, que o agente conhece pelo prompt). Outra é real: o agente citou `register` com `prefix` do Fastify sem ter consultado nada. As outras três são detalhes ou exemplos além do texto dos trechos.
+- Gasto da rodada: 412 mil tokens de entrada e 26 mil de saída, em cerca de um minuto e meio. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
+
 ## Teste com o modelo real
 
 Em 19/11/2026 os dois serviços rodaram com `claude-opus-5-5` (Anthropic) em nove perguntas feitas à mão. Não é uma avaliação: é a conferência de que cada caminho funciona com um modelo de verdade.
@@ -238,7 +255,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 104 testes
+cd agent && pnpm check                   # tipos, lint e 109 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -246,11 +263,11 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 
 ## Limites e o que falta verificar
 
-- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final do agente só foi conferida à mão, em nove perguntas. OpenAI e Google têm só a fábrica, nunca chamada.
-- **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. O compose nunca foi usado com um provedor real nem publicado num servidor.
+- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e numa execução só. OpenAI e Google têm só a fábrica, nunca chamada.
+- **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. Em 23/12/2026 o compose também rodou no WSL com `claude-opus-5-5` e a documentação completa: respondeu com citações, consultou o npm e disse que não encontrou o que não está no índice. Nunca foi publicado num servidor. A porta sai só em `127.0.0.1`, porque a API não tem login; `AGENT_BIND` muda isso. Depois da primeira ingestão, reinicie o agente: o prompt lê a lista de documentações só na subida.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
-- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. No CI, o `search_docs` também é chamado pelo MCP contra o serviço de conhecimento de verdade, em modo offline. Nenhum cliente real (Claude Code, Cursor) foi ligado a ele, então o bloco de configuração acima não foi testado.
+- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. No CI, o `search_docs` também é chamado pelo MCP contra o serviço de conhecimento de verdade, em modo offline. Em 23/12/2026, com o índice e o modelo reais, o MCP Inspector chamou o `search_docs` e recebeu os trechos. O Claude Code conectou com o bloco de configuração acima e listou as três tools, mas nenhuma chamada foi feita por ele. O Cursor não foi testado.
 - **Modo offline**: é uma demonstração sem LLM. A triagem vira um corte por distância e a pergunta em português perde qualidade.
 - **`pgserver`**: serve a desenvolvimento e teste. Produção usa um Postgres de verdade via `DATABASE_URL`.
 
