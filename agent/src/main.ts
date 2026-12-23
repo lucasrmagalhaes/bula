@@ -13,7 +13,12 @@ async function main(): Promise<void> {
     warn: (details, message) => pending.push({ level: "warn", details, message }),
   });
 
-  const app = await buildApp({ agent: runtime.agent, config, indexed: runtime.indexed });
+  const app = await buildApp({
+    agent: runtime.agent,
+    config,
+    indexed: runtime.indexed,
+    listIndexed: runtime.listIndexed,
+  });
   for (const entry of pending) app.log[entry.level](entry.details, entry.message);
 
   for (const signal of ["SIGINT", "SIGTERM"] as const) {

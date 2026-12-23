@@ -88,6 +88,27 @@
         white-space: pre-wrap;
         overflow-wrap: anywhere;
       }
+      .answer p,
+      .answer ul,
+      .answer ol {
+        margin: 0 0 10px;
+      }
+      .answer > :last-child {
+        margin-bottom: 0;
+      }
+      .answer ul,
+      .answer ol {
+        padding-left: 22px;
+      }
+      .answer li {
+        margin: 3px 0;
+      }
+      .answer li.nested {
+        margin-left: 18px;
+      }
+      .answer .heading {
+        font-weight: 600;
+      }
       .answer pre {
         max-width: 100%;
         box-sizing: border-box;
@@ -282,42 +303,92 @@
         return node;
       }
 
-      // Markdown mínimo, montado nó a nó: cerca de código, código em linha, negrito e a
-      // citação [n] como link para a fonte. Nada vira HTML a partir do texto do modelo.
+      // Markdown mínimo, montado nó a nó: cerca de código, título, lista, código em linha,
+      // negrito, itálico e a citação [n] como link. Nada vira HTML a partir do texto do modelo.
       function renderAnswer(node, text, citations) {
         const links = new Map();
         for (const citation of citations) {
           if (/^https?:\/\//.test(citation.url)) links.set(String(citation.n), citation.url);
         }
         node.textContent = "";
-        const parts = text.split(/```[^\n`]*\n([\s\S]*?)```/);
-        parts.forEach((part, index) => {
+        text.split(/```[^\n`]*\n([\s\S]*?)```/).forEach((part, index) => {
           if (index % 2 === 1) {
             const pre = element("pre");
-            pre.append(element("code", "", part.replace(/\n$/, "")));
+            pre.append(element("code", "", part.replace(/\n[ \t]*$/, "")));
             node.append(pre);
-            return;
-          }
-          // Sem a quebra que sobra colada à cerca, para o bloco não ganhar linha em branco.
-          let prose = index > 0 ? part.replace(/^\n/, "") : part;
-          if (index < parts.length - 1) prose = prose.trimEnd();
-          for (const piece of prose.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\[\d+\])/)) {
-            if (!piece) continue;
-            if (/^`[^`\n]+`$/.test(piece)) {
-              node.append(element("code", "", piece.slice(1, -1)));
-            } else if (/^\*\*[^*\n]+\*\*$/.test(piece)) {
-              node.append(element("strong", "", piece.slice(2, -2)));
-            } else if (/^\[\d+\]$/.test(piece) && links.has(piece.slice(1, -1))) {
-              const link = element("a", "cite", piece);
-              link.href = links.get(piece.slice(1, -1));
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
-              node.append(link);
-            } else {
-              node.append(piece);
-            }
+          } else {
+            renderProse(node, part, links);
           }
         });
+      }
+
+      function renderProse(node, text, links) {
+        // Bloco aberto: a linha seguinte continua nele até uma linha em branco ou outro bloco.
+        let open = null;
+        let list = null;
+        for (const line of text.split("\n")) {
+          if (!line.trim()) {
+            open = null;
+            continue;
+          }
+          const heading = /^#{1,6}\s+(.+)$/.exec(line);
+          const item = /^(\s*)(?:[-*]|(\d+)\.)\s+(.+)$/.exec(line);
+          if (heading) {
+            const title = element("p", "heading");
+            renderInline(title, heading[1], links);
+            node.append(title);
+            open = list = null;
+          } else if (item) {
+            const tag = item[2] ? "OL" : "UL";
+            if (list?.tagName !== tag) {
+              list = element(tag);
+              node.append(list);
+            }
+            open = element("li");
+            if (item[2]) open.value = Number(item[2]);
+            if (item[1].length >= 2) open.className = "nested";
+            renderInline(open, item[3], links);
+            list.append(open);
+          } else {
+            if (open) {
+              open.append("\n");
+            } else {
+              open = element("p");
+              node.append(open);
+              list = null;
+            }
+            renderInline(open, line.trimStart(), links);
+          }
+        }
+      }
+
+      // O itálico não pode encostar em letra nem em espaço por dentro: "2 * 3 * 4" é conta.
+      const INLINE =
+        /(`[^`\n]+`|\*\*[^*\n]+\*\*|(?<![\w*])\*(?=\S)[^*\n]+(?<=\S)\*(?![\w*])|\[\d+\])/;
+
+      function renderInline(node, text, links) {
+        for (const piece of text.split(INLINE)) {
+          if (!piece) continue;
+          if (/^`[^`\n]+`$/.test(piece)) {
+            node.append(element("code", "", piece.slice(1, -1)));
+          } else if (/^\*\*[^*\n]+\*\*$/.test(piece)) {
+            const strong = element("strong");
+            renderInline(strong, piece.slice(2, -2), links);
+            node.append(strong);
+          } else if (/^\*[^*\n]+\*$/.test(piece)) {
+            const emphasis = element("em");
+            renderInline(emphasis, piece.slice(1, -1), links);
+            node.append(emphasis);
+          } else if (/^\[\d+\]$/.test(piece) && links.has(piece.slice(1, -1))) {
+            const link = element("a", "cite", piece);
+            link.href = links.get(piece.slice(1, -1));
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            node.append(link);
+          } else {
+            node.append(piece);
+          }
+        }
       }
 
       function renderDone(turn, result) {
@@ -391,7 +462,7 @@
         const turn = {
           root,
           steps: element("p", "steps", "enviando…"),
-          answer: element("p", "answer draft"),
+          answer: element("div", "answer draft"),
           searches: [],
         };
         root.append(element("p", "question", message), turn.steps, turn.answer);
