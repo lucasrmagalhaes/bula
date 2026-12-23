@@ -15,7 +15,7 @@
  */
 import { randomUUID } from "node:crypto";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
-import { AIMessage, SystemMessage, ToolMessage } from "@langchain/core/messages";
+import { AIMessage, SystemMessage, ToolMessage, type BaseMessage } from "@langchain/core/messages";
 import type { RunnableConfig } from "@langchain/core/runnables";
 import {
   Annotation,
@@ -254,7 +254,17 @@ async function runTool(
   }
 }
 
-function pendingToolCalls(state: State): ToolCall[] {
+/**
+ * Resultados para as chamadas de tool que um turno interrompido deixou sem resposta.
+ * Entram antes da pergunta nova: os provedores recusam um pedido de tool sem resultado.
+ */
+export function closeInterruptedCalls(messages: BaseMessage[]): ToolMessage[] {
+  return pendingToolCalls({ messages }).map((call) =>
+    toolMessage(call, "Not executed: the previous question was interrupted.", "error"),
+  );
+}
+
+function pendingToolCalls(state: Pick<State, "messages">): ToolCall[] {
   const last = state.messages.at(-1);
   return AIMessage.isInstance(last) ? (last.tool_calls ?? []) : [];
 }
