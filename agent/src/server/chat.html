@@ -532,6 +532,8 @@
           throw new Error(problem.message ?? `erro ${response.status}`);
         }
 
+        // Só a conversa atual: "Nova conversa" pode ter vindo antes desta resposta.
+        if (!signal.aborted) threadId = response.headers.get("x-thread-id") ?? threadId;
         const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
         let buffer = "";
         for (;;) {
@@ -552,7 +554,6 @@
               turn.text += data.text;
               renderDraft(turn.answer, turn.text);
             } else if (event === "done") {
-              threadId = data.threadId;
               renderDone(turn, data);
             } else if (event === "error") {
               throw new Error(data.message);

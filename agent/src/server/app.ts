@@ -101,6 +101,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     const body = ChatBody.safeParse(request.body);
     if (!body.success) return badRequest(reply, body.error);
 
+    // Vai no cabeçalho, antes da resposta: quem interrompe o primeiro turno segue na mesma conversa.
+    const threadId = body.data.threadId ?? randomUUID();
+
     // Se o cliente desconectar, o grafo para em vez de seguir gastando tokens. O evento
     // é o da resposta: o `close` do pedido dispara assim que o corpo termina de ser lido.
     const abort = new AbortController();
@@ -115,6 +118,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       connection: "keep-alive",
       "x-accel-buffering": "no",
       "x-request-id": request.id,
+      "x-thread-id": threadId,
     });
     const send = (event: string, data: unknown): void => {
       reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -122,7 +126,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
     try {
       const events = agent.stream(body.data.message, {
-        threadId: body.data.threadId,
+        threadId,
         requestId: request.id,
         signal: abort.signal,
       });

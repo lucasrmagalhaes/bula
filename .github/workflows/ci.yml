@@ -52,3 +52,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  compose:
+    name: compose (Docker)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Modo offline: sobe tudo sem chave e sem gasto. As senhas valem só para esta execução.
+      - name: monta o .env
+        run: |
+          sed -e 's/^LLM_PROVIDER=.*/LLM_PROVIDER=offline/' \
+              -e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" \
+              -e "s/^KNOWLEDGE_API_TOKEN=.*/KNOWLEDGE_API_TOKEN=$(openssl rand -hex 16)/" \
+              .env.example > .env
+      - run: docker compose build
+      - run: docker compose up -d --wait --wait-timeout 240
+      - name: indexa uma documentação pequena
+        run: >
+          docker compose run --rm
+          -v "$PWD/knowledge/tests/fixtures/docs:/docs:ro"
+          knowledge bula-knowledge ingest
+          --path /docs --id exemplo --title Exemplo --base-url https://docs.example.test
+      - run: node scripts/smoke-compose.mjs
+      - name: registros dos contêineres
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail 80

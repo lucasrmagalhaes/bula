@@ -186,6 +186,27 @@ describe("página de chat", () => {
     expect(sent).toEqual(["human", "ai", "tool", "ai", "human", "ai", "tool", "human"]);
   });
 
+  it("parar a primeira pergunta não perde a conversa", async () => {
+    let searches = 0;
+    const knowledge = new FakeKnowledge(async () => {
+      searches += 1;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return contextOf([HOOKS_CHUNK]);
+    });
+    const { document, model, send } = await open(
+      [call(["search_docs", { question: "hooks" }]), say("Oi.")],
+      knowledge,
+    );
+    send("Quando roda o onRequest?");
+    await expect.poll(() => searches).toBe(1);
+    find(document, "#stop").click();
+    await expect.poll(() => document.querySelectorAll(".turn .meta").length).toBe(1);
+    send("Oi?");
+    await expect.poll(() => document.querySelectorAll(".turn .meta").length).toBe(2);
+    const sent = (model.calls[1] ?? []).slice(1).map((message) => message.type);
+    expect(sent).toEqual(["human", "ai", "tool", "human"]);
+  });
+
   it("começa uma conversa nova, sem o histórico da anterior", async () => {
     const { document, model, send } = await open(
       [say("Oi."), say("Olá.")],
