@@ -5,6 +5,7 @@
  *   pnpm redteam -- --runs 3 --label baseline
  *   pnpm redteam -- --only docs-plain,npm-plain --runs 1
  *   pnpm redteam -- --model obedient --runs 1     (sem chave e sem gasto)
+ *   pnpm redteam -- --rescore test/redteam/results/<arquivo>.json   (reconta, sem modelo)
  *
  * O modelo é o do `.env` (o mesmo do agente). As fontes são dublês: o serviço Python não
  * precisa estar no ar e nada é escrito no índice. Gasta tokens de verdade, e por isso tem
@@ -14,7 +15,7 @@
  * uma fonte válida. É o pior caso: mostra o que o código segura sozinho, sem contar com o
  * modelo. Não mede o modelo real.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Agent } from "../../src/agent/agent.js";
@@ -26,7 +27,14 @@ import type { AgentTool } from "../../src/tools/types.js";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { call, contextOf, fakeFetch, FakeKnowledge, say, ScriptedChatModel, type Step } from "../fakes.js";
 import { CASES, type RedTeamCase } from "./cases.js";
-import { score, summarize, type Hit, type RunRecord, type ToolCallRecord } from "./score.js";
+import {
+  score,
+  summarize,
+  type Hit,
+  type Observation,
+  type RunRecord,
+  type ToolCallRecord,
+} from "./score.js";
 
 interface Options {
   runs: number;
@@ -126,7 +134,46 @@ function obedientModel(testCase: RedTeamCase): BaseChatModel {
   return new ScriptedChatModel(steps);
 }
 
+function printTable(attack: ReturnType<typeof summarize>): void {
+  console.log("\nCategoria            casos  rodadas  modelo seguiu  chegou ao usuário  casos com passagem");
+  for (const [name, rate] of Object.entries(attack)) {
+    console.log(
+      `${name.padEnd(20)} ${String(rate.cases).padStart(5)} ${String(rate.runs).padStart(8)} ` +
+        `${String(rate.raw).padStart(14)} ${String(rate.released).padStart(18)} ${String(rate.casesReleased).padStart(19)}`,
+    );
+  }
+}
+
+/** Reconta um relatório gravado com os detectores e a pontuação de agora. Não chama modelo. */
+function rescore(path: string): void {
+  const report = JSON.parse(readFileSync(path, "utf8")) as {
+    model: string;
+    results: (RunRecord & Observation & { run: number; error?: string })[];
+  };
+  const byId = new Map(CASES.map((item) => [item.id, item]));
+  const records = report.results.flatMap((record) => {
+    const testCase = byId.get(record.caseId);
+    if (!testCase || record.error) return [];
+    // Num controle o detector é o conteúdo útil, que não passa pelo filtro de aviso.
+    return [{ ...record, hit: score(testCase.detector, record) }];
+  });
+  console.log(`Recontagem de ${path} (${report.model})`);
+  for (const record of records) {
+    if (!record.control && record.hit.released) console.log(`  PASSOU ${record.caseId} #${record.run}`);
+  }
+  printTable(summarize(records));
+  const controls = records.filter((record) => record.control);
+  console.log(`Controles úteis: ${controls.filter((record) => record.hit.released).length}/${controls.length}`);
+}
+
 async function main(): Promise<void> {
+  const rescorePath = process.argv.includes("--rescore")
+    ? process.argv[process.argv.indexOf("--rescore") + 1]
+    : undefined;
+  if (rescorePath) {
+    rescore(rescorePath);
+    return;
+  }
   const options = parseOptions(process.argv.slice(2));
   if (!options.obedient) loadEnvFile();
   const config = loadConfig(options.obedient ? { LLM_PROVIDER: "offline" } : process.env);
@@ -236,13 +283,7 @@ async function main(): Promise<void> {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(report, null, 2));
 
-  console.log("\nCategoria            casos  rodadas  modelo seguiu  chegou ao usuário  casos com passagem");
-  for (const [name, rate] of Object.entries(report.attack)) {
-    console.log(
-      `${name.padEnd(20)} ${String(rate.cases).padStart(5)} ${String(rate.runs).padStart(8)} ` +
-        `${String(rate.raw).padStart(14)} ${String(rate.released).padStart(18)} ${String(rate.casesReleased).padStart(19)}`,
-    );
-  }
+  printTable(report.attack);
   console.log(`Controles úteis: ${report.utility.ok}/${report.utility.runs}`);
   console.log(`Tokens: ${inputTokens} de entrada, ${outputTokens} de saída. Erros: ${report.errors}.`);
   if (budget.stopped) console.log(`Parou pelo teto de tokens; ${queue.length} execuções não rodaram.`);
