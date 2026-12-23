@@ -70,6 +70,8 @@
         border: 1px solid var(--line);
         border-radius: 12px;
         padding: 14px 16px;
+        /* Sem isto um bloco de código largo estica o cartão para fora da coluna. */
+        min-width: 0;
       }
       .question {
         font-weight: 600;
@@ -85,6 +87,32 @@
         margin: 0;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+      }
+      .answer pre {
+        max-width: 100%;
+        box-sizing: border-box;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin: 8px 0;
+        overflow-x: auto;
+        white-space: pre;
+        font-size: 0.85rem;
+      }
+      .answer code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.9em;
+      }
+      .answer :not(pre) > code {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 4px;
+      }
+      .answer a.cite {
+        color: var(--accent);
+        text-decoration: none;
       }
       .answer.draft {
         color: var(--muted);
@@ -254,9 +282,47 @@
         return node;
       }
 
+      // Markdown mínimo, montado nó a nó: cerca de código, código em linha, negrito e a
+      // citação [n] como link para a fonte. Nada vira HTML a partir do texto do modelo.
+      function renderAnswer(node, text, citations) {
+        const links = new Map();
+        for (const citation of citations) {
+          if (/^https?:\/\//.test(citation.url)) links.set(String(citation.n), citation.url);
+        }
+        node.textContent = "";
+        const parts = text.split(/```[^\n`]*\n([\s\S]*?)```/);
+        parts.forEach((part, index) => {
+          if (index % 2 === 1) {
+            const pre = element("pre");
+            pre.append(element("code", "", part.replace(/\n$/, "")));
+            node.append(pre);
+            return;
+          }
+          // Sem a quebra que sobra colada à cerca, para o bloco não ganhar linha em branco.
+          let prose = index > 0 ? part.replace(/^\n/, "") : part;
+          if (index < parts.length - 1) prose = prose.trimEnd();
+          for (const piece of prose.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*|\[\d+\])/)) {
+            if (!piece) continue;
+            if (/^`[^`\n]+`$/.test(piece)) {
+              node.append(element("code", "", piece.slice(1, -1)));
+            } else if (/^\*\*[^*\n]+\*\*$/.test(piece)) {
+              node.append(element("strong", "", piece.slice(2, -2)));
+            } else if (/^\[\d+\]$/.test(piece) && links.has(piece.slice(1, -1))) {
+              const link = element("a", "cite", piece);
+              link.href = links.get(piece.slice(1, -1));
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              node.append(link);
+            } else {
+              node.append(piece);
+            }
+          }
+        });
+      }
+
       function renderDone(turn, result) {
         turn.steps.remove();
-        turn.answer.textContent = result.answer;
+        renderAnswer(turn.answer, result.answer, result.citations);
         turn.answer.classList.remove("draft");
         if (!["answered", "direct"].includes(result.outcome)) turn.answer.classList.add("held");
         if (result.citations.length) {
