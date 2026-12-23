@@ -52,9 +52,12 @@ def main() -> int:
     parser.add_argument("--modes", default="hybrid,vector,lexical")
     parser.add_argument("--verbose", action="store_true")
     parser.add_argument("--decompose", action="store_true")
+    parser.add_argument("--english", action="store_true", help="usa question_en quando houver")
     args = parser.parse_args()
     ks = sorted(args.k or [5, 10])
     cases = load(HERE / "cross_doc.jsonl")
+    if args.english:
+        cases = [{**case, "question": case.get("question_en", case["question"])} for case in cases]
 
     deps = build_deps(get_settings())
     try:
@@ -79,6 +82,7 @@ def main() -> int:
                             "mode": mode,
                             "k": k,
                             "decompose": args.decompose,
+                            "english": args.english,
                             "cases": len(cases),
                             "todos_os_documentos": full,
                             "ao_menos_um": partial,
