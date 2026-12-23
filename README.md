@@ -62,7 +62,7 @@ pnpm install
 pnpm dev                          # http://127.0.0.1:8200
 ```
 
-Abra `http://127.0.0.1:8200` para a página de chat. Abaixo de cada resposta, "Como cheguei aqui" mostra as consultas que a reescrita gerou, quantos trechos a triagem aprovou e o tempo de cada etapa. Suba o serviço de conhecimento antes do agente: a lista do índice entra no prompt na subida, e o agente espera só 20 s por ela. Na ordem inversa a busca funciona e o cabeçalho mostra o índice assim que o serviço responde, mas o modelo segue sem a lista até o agente reiniciar.
+Abra `http://127.0.0.1:8200` para a página de chat. Abaixo de cada resposta, "Como cheguei aqui" mostra as consultas que a reescrita gerou, quantos trechos a triagem aprovou e o tempo de cada etapa. "Parar" interrompe a resposta e o gasto com o modelo, e a conversa continua na pergunta seguinte. Suba o serviço de conhecimento antes do agente: a lista do índice entra no prompt na subida, e o agente espera só 20 s por ela. Na ordem inversa a busca funciona e o cabeçalho mostra o índice assim que o serviço responde, mas o modelo segue sem a lista até o agente reiniciar.
 
 Ou pergunte pelo terminal:
 

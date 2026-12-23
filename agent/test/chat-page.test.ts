@@ -1,6 +1,6 @@
 /**
  * A página de chat num DOM simulado, contra a API de verdade com um modelo de roteiro.
- * O `fetch` da página vira `inject` no Fastify: não há porta nem rede.
+ * A API escuta numa porta livre da própria máquina: o streaming e a desconexão são reais.
  */
 import type { FastifyInstance } from "fastify";
 import { JSDOM } from "jsdom";
@@ -17,6 +17,7 @@ import {
   HOOKS_CHUNK,
   say,
   ScriptedChatModel,
+  type Step,
 } from "./fakes.js";
 
 let app: FastifyInstance | undefined;
@@ -34,46 +35,56 @@ function find(root: ParentNode, selector: string): HTMLElement {
   return found;
 }
 
-/** Abre a página, manda uma pergunta e devolve o cartão da resposta. */
-async function ask(answer: string, chunk = HOOKS_CHUNK): Promise<HTMLElement> {
+interface Page {
+  document: Document;
+  model: ScriptedChatModel;
+  send: (message: string) => void;
+}
+
+/** Sobe a API numa porta livre e abre a página nela. */
+async function open(steps: Step[], knowledge: FakeKnowledge): Promise<Page> {
   const config = loadConfig({ LOG_LEVEL: "silent" });
+  const model = new ScriptedChatModel(steps);
   const agent = new Agent({
-    model: new ScriptedChatModel([call(["search_docs", { question: "hooks" }]), say(answer)]),
-    tools: buildTools({
-      knowledge: new FakeKnowledge(() => contextOf([chunk])),
-      timeoutMs: 500,
-      fetch: fakeFetch({}),
-    }),
+    model,
+    tools: buildTools({ knowledge, timeoutMs: 5_000, fetch: fakeFetch({}) }),
     systemPrompt: "p",
     maxSteps: config.agent.maxSteps,
     maxTurns: config.agent.maxTurns,
   });
-  const server = await buildApp({ agent, config, indexed: ["Fastify v5.12.8"] });
-  app = server;
-
-  const page = await server.inject({ url: "/" });
-  dom = new JSDOM(page.body, {
-    url: "http://127.0.0.1/",
+  app = await buildApp({ agent, config, indexed: ["Fastify v5.12.8"] });
+  const address = await app.listen({ host: "127.0.0.1", port: 0 });
+  dom = new JSDOM(await (await fetch(address)).text(), {
+    url: address,
     runScripts: "dangerously",
     beforeParse(window) {
       window.Element.prototype.scrollIntoView = () => undefined;
+      // O jsdom não tem fetch; o do Node só aceita o AbortController do próprio Node.
       Object.assign(window, {
         TextDecoderStream,
-        fetch: async (url: string, init?: { method?: "POST"; headers?: object; body?: string }) => {
-          const response = await server.inject({
-            url,
-            method: init?.method ?? "GET",
-            headers: { ...init?.headers },
-            payload: init?.body,
-          });
-          return new Response(response.body, { status: response.statusCode });
-        },
+        AbortController,
+        fetch: (path: string, init?: RequestInit) => fetch(new URL(path, address), init),
       });
     },
   });
   const { document, Event } = dom.window;
-  (find(document, "#input") as HTMLTextAreaElement).value = "Quando roda o onRequest?";
-  find(document, "#form").dispatchEvent(new Event("submit", { cancelable: true }));
+  return {
+    document,
+    model,
+    send: (message) => {
+      (find(document, "#input") as HTMLTextAreaElement).value = message;
+      find(document, "#form").dispatchEvent(new Event("submit", { cancelable: true }));
+    },
+  };
+}
+
+/** Manda uma pergunta e devolve o cartão da resposta pronta. */
+async function ask(answer: string, chunk = HOOKS_CHUNK): Promise<HTMLElement> {
+  const { document, send } = await open(
+    [call(["search_docs", { question: "hooks" }]), say(answer)],
+    new FakeKnowledge(() => contextOf([chunk])),
+  );
+  send("Quando roda o onRequest?");
   await expect.poll(() => document.querySelector(".turn .meta, .turn .held")).not.toBeNull();
   return find(document, ".turn");
 }
@@ -140,5 +151,55 @@ describe("página de chat", () => {
     // URL que não é http(s) aparece só como texto.
     expect(turn.querySelector("a")).toBeNull();
     expect(turn.querySelector(".sources")?.textContent).toContain(html);
+  });
+
+  it("para a resposta em andamento e a conversa segue na pergunta seguinte", async () => {
+    let searches = 0;
+    const knowledge = new FakeKnowledge(async () => {
+      searches += 1;
+      if (searches === 2) await new Promise((resolve) => setTimeout(resolve, 400));
+      return contextOf([HOOKS_CHUNK]);
+    });
+    const search = call(["search_docs", { question: "hooks" }]);
+    const { document, model, send } = await open(
+      [search, say("Antes do parse [1]."), search, say("De nada.")],
+      knowledge,
+    );
+    const metas = () => [...document.querySelectorAll(".turn .meta")].map((n) => n.textContent);
+    const stop = find(document, "#stop");
+
+    send("Quando roda o onRequest?");
+    expect(stop.hidden).toBe(false);
+    await expect.poll(() => metas().length).toBe(1);
+    expect(stop.hidden).toBe(true);
+
+    send("E o onSend?");
+    await expect.poll(() => searches).toBe(2);
+    stop.click();
+    await expect.poll(() => metas()[1]).toBe("interrompida");
+    expect(document.querySelector(".steps")).toBeNull();
+
+    send("Obrigado!");
+    await expect.poll(() => metas().length).toBe(3);
+    // Mesma conversa: a quarta chamada ao modelo leva os três turnos, sem busca em aberto.
+    const sent = (model.calls[3] ?? []).slice(1).map((message) => message.type);
+    expect(sent).toEqual(["human", "ai", "tool", "ai", "human", "ai", "tool", "human"]);
+  });
+
+  it("começa uma conversa nova, sem o histórico da anterior", async () => {
+    const { document, model, send } = await open(
+      [say("Oi."), say("Olá.")],
+      new FakeKnowledge(() => contextOf([HOOKS_CHUNK])),
+    );
+    const restart = find(document, "#restart");
+    expect(restart.hidden).toBe(true);
+    send("Oi");
+    await expect.poll(() => document.querySelector(".turn .meta")).not.toBeNull();
+    restart.click();
+    expect(document.querySelector(".turn")).toBeNull();
+    expect(restart.hidden).toBe(true);
+    send("Olá");
+    await expect.poll(() => document.querySelector(".turn .meta")).not.toBeNull();
+    expect((model.calls[1] ?? []).map((message) => message.type)).toEqual(["system", "human"]);
   });
 });

@@ -8,10 +8,10 @@
  */
 import { randomUUID } from "node:crypto";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
-import { AIMessage, AIMessageChunk, HumanMessage } from "@langchain/core/messages";
+import { AIMessage, AIMessageChunk, HumanMessage, type BaseMessage } from "@langchain/core/messages";
 import { MemorySaver } from "@langchain/langgraph";
 import type { AgentTool } from "../tools/types.js";
-import { buildAgentGraph, type SearchStep, type Usage } from "./graph.js";
+import { buildAgentGraph, closeInterruptedCalls, type SearchStep, type Usage } from "./graph.js";
 import type { Outcome, Verdict } from "./guardrails.js";
 
 export interface Citation {
@@ -102,14 +102,14 @@ export class Agent {
         signal: options.signal,
       };
       const before = await this.graph.getState(config);
-      const history = (before.values as { messages?: unknown[] }).messages ?? [];
+      const history = (before.values as { messages?: BaseMessage[] }).messages ?? [];
       const turns = history.filter((item) => HumanMessage.isInstance(item)).length;
       if (turns >= this.options.maxTurns) throw new ThreadFullError(this.options.maxTurns);
       await this.touch(threadId);
 
       const started = performance.now();
       const stream = await this.graph.stream(
-        { messages: [new HumanMessage(message)] },
+        { messages: [...closeInterruptedCalls(history), new HumanMessage(message)] },
         { ...config, streamMode: ["updates", "messages"] },
       );
       for await (const [mode, payload] of stream) {

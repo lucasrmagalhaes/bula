@@ -1,4 +1,4 @@
-import { ToolMessage } from "@langchain/core/messages";
+import { ToolMessage, type AIMessage } from "@langchain/core/messages";
 import { describe, expect, it } from "vitest";
 import { Agent, ThreadFullError, type AgentEvent } from "../src/agent/agent.js";
 import { MESSAGES } from "../src/agent/guardrails.js";
@@ -285,5 +285,35 @@ describe("interrupção", () => {
 
     await expect(run).rejects.toThrow();
     expect(model.calls).toHaveLength(1);
+  });
+
+  it("a conversa continua depois de um turno interrompido com tool pendente", async () => {
+    const slow = new FakeKnowledge(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      return contextOf([HOOKS_CHUNK]);
+    });
+    const { agent, model } = setup(
+      [
+        call(["search_docs", { question: "hooks" }], ["search_docs", { question: "ordem" }]),
+        say("Oi."),
+      ],
+      { knowledge: slow },
+    );
+    const abort = new AbortController();
+    const run = (async () => {
+      const options = { threadId: THREAD, signal: abort.signal };
+      for await (const event of agent.stream("Quando roda o onRequest?", options)) {
+        if (event.type === "step" && event.node === "agent") abort.abort();
+      }
+    })();
+    await expect(run).rejects.toThrow();
+
+    await agent.ask("Oi?", { threadId: THREAD });
+
+    // Os provedores recusam pedido de tool sem resultado logo em seguida.
+    const sent = (model.calls[1] ?? []).slice(1);
+    expect(sent.map((message) => message.type)).toEqual(["human", "ai", "tool", "tool", "human"]);
+    const requested = (sent[1] as AIMessage).tool_calls?.map((item) => item.id);
+    expect(sent.filter((message) => ToolMessage.isInstance(message)).map((item) => item.tool_call_id)).toEqual(requested);
   });
 });
