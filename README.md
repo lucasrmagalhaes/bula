@@ -308,7 +308,7 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 A página de chat ([`agent/src/server/chat.html`](agent/src/server/chat.html)) mira o WCAG 2.1 nível AA, nos temas claro e escuro (o tema segue o `prefers-color-scheme` do sistema).
 
 - **Contraste**: todo texto passa de 4,5:1 sobre o fundo em que aparece, e a borda do campo e dos botões claros, de 3:1. As razões são calculadas no teste a partir das próprias variáveis do CSS, então uma cor nova que reprove quebra o `pnpm test`.
-- **Teclado**: um link "Ir para a pergunta" abre a página; todo elemento focável mostra o foco; os blocos de código largos recebem foco para rolar pelas setas. Enter envia e Shift+Enter quebra a linha. Quando "Enviar" vira "Parar", o foco vai junto, e volta ao campo no fim da resposta.
+- **Teclado**: um link "Ir para a pergunta" abre a página; todo elemento focável mostra o foco; todo bloco de código recebe foco, para rolar os largos pelas setas. Enter envia e Shift+Enter quebra a linha. Quando "Enviar" vira "Parar", o foco vai junto, e volta ao campo no fim da resposta.
 - **Leitor de tela**: o campo tem rótulo de verdade, o formulário e a conversa são regiões nomeadas, e cada pergunta é um título de nível 2, para pular de turno em turno. A resposta chega aos pedaços e é redesenhada a cada token, por isso a conversa não é região viva: uma região à parte anuncia o fim ("Resposta pronta: …"), a interrupção e o erro. Links que abrem outra aba avisam isso, e a citação `[1]` é lida como "fonte 1".
 - **Movimento**: com `prefers-reduced-motion`, a rolagem até a resposta nova deixa de ser suave.
 
