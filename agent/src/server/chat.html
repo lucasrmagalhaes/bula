@@ -125,6 +125,12 @@
         font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
         font-size: 0.9em;
       }
+      .answer .code-cite {
+        margin: -4px 0 10px;
+        text-align: right;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
       .answer :not(pre) > code {
         background: var(--bg);
         border: 1px solid var(--line);
@@ -343,11 +349,24 @@
             const pre = element("pre");
             pre.append(element("code", "", part.replace(/\n[ \t]*$/, "")));
             node.append(pre);
-          } else {
-            renderProse(node, part, links);
+            return;
           }
+          // Citação sozinha logo depois de um bloco de código é a fonte do bloco: vai como
+          // legenda colada nele, e não como um parágrafo solto.
+          const after = index > 0 ? CODE_CITE.exec(part) : null;
+          if (after) {
+            const caption = element("p", "code-cite");
+            const count = after[1].match(/\[\d+\]/g).length;
+            caption.append(count > 1 ? "fontes " : "fonte ");
+            renderInline(caption, after[1].replace(/\s+/g, ""), links);
+            node.append(caption);
+            part = part.slice(after[0].length);
+          }
+          renderProse(node, part, links);
         });
       }
+
+      const CODE_CITE = /^\s*((?:\[\d+\][ \t]*)+)(?=\n|$)/;
 
       // Texto ainda chegando: fecha a cerca aberta para o código já aparecer como bloco. As
       // citações seguem como texto, porque só o fim do turno diz quais foram conferidas.
