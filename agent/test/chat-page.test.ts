@@ -241,6 +241,60 @@ describe("página de chat", () => {
     expect(sent).toEqual(["human", "ai", "tool", "human"]);
   });
 
+  it("anuncia o fim, nomeia as citações e deixa o código rolável pelo teclado", async () => {
+    const turn = await ask("Use `onRequest` [1]:\n\n```js\napp.addHook('onRequest', fn);\n```");
+    const document = turn.ownerDocument;
+    // A pergunta é um título: dá para pular de turno em turno pelo leitor de tela.
+    expect(turn.querySelector("h2.question")?.textContent).toBe("Quando roda o onRequest?");
+    expect(turn.hasAttribute("aria-busy")).toBe(false);
+    const cite = find(turn, "a.cite");
+    expect(cite.getAttribute("aria-label")).toBe("fonte 1");
+    expect(cite.getAttribute("aria-describedby")).toBe("new-tab");
+    expect(find(turn, ".sources a").getAttribute("aria-describedby")).toBe("new-tab");
+    expect(find(turn, "pre").tabIndex).toBe(0);
+    await expect
+      .poll(() => document.querySelector("#announce")?.textContent)
+      .toBe("Resposta pronta: respondido com fontes.");
+  });
+
+  it("o foco passa ao Parar quando o Enviar some, e volta ao campo no fim", async () => {
+    const { document } = await open(
+      [say("Oi.")],
+      new FakeKnowledge(() => contextOf([HOOKS_CHUNK])),
+    );
+    (find(document, "#input") as HTMLTextAreaElement).value = "Oi";
+    const send = find(document, "#send");
+    send.focus();
+    send.click();
+    expect(send.hidden).toBe(true);
+    expect(document.activeElement?.id).toBe("stop");
+    await expect.poll(() => document.querySelector(".turn .meta")).not.toBeNull();
+    expect(document.activeElement?.id).toBe("input");
+  });
+
+  it("anuncia a interrupção e o erro", async () => {
+    const knowledge = new FakeKnowledge(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return contextOf([HOOKS_CHUNK]);
+    });
+    const { document, send } = await open(
+      [call(["search_docs", { question: "hooks" }]), say("Oi.")],
+      knowledge,
+    );
+    const announced = () => document.querySelector("#announce")?.textContent;
+    send("Quando roda o onRequest?");
+    await expect.poll(() => document.querySelector(".steps")?.textContent).toMatch(/consultando/);
+    find(document, "#stop").click();
+    await expect.poll(announced).toBe("Resposta interrompida.");
+
+    // Pergunta maior que o limite: a API recusa e a página diz o porquê.
+    send("x".repeat(10_000));
+    await expect.poll(announced).toMatch(/^Não foi possível responder: /);
+    expect(document.querySelector(".turn:last-child .answer.held")?.textContent).toMatch(
+      /^Não foi possível responder: /,
+    );
+  });
+
   it("começa uma conversa nova, sem o histórico da anterior", async () => {
     const { document, model, send } = await open(
       [say("Oi."), say("Olá.")],
