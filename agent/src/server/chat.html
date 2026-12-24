@@ -11,6 +11,8 @@
         --ink: #1d1b16;
         --muted: #6b665c;
         --line: #e2ddd2;
+        /* Borda de controle (campo e botões claros): 3:1 contra o fundo e a superfície. */
+        --control: #8c8679;
         --accent: #1f5f4a;
         --accent-ink: #ffffff;
         --warn: #8a4b12;
@@ -24,6 +26,7 @@
           --ink: #ece8dd;
           --muted: #a09a8c;
           --line: #33312a;
+          --control: #7d776b;
           --accent: #6cc3a4;
           --accent-ink: #10231c;
           --warn: #f0c08a;
@@ -43,6 +46,32 @@
         max-width: 760px;
         margin: 0 auto;
         padding: 24px 16px 132px;
+      }
+      /* Fica fora da tela até receber foco pelo teclado. */
+      .skip-link {
+        position: absolute;
+        left: 16px;
+        top: -100px;
+        z-index: 10;
+        padding: 8px 14px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-weight: 600;
+      }
+      .skip-link:focus {
+        top: 12px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
       }
       header h1 {
         margin: 0;
@@ -74,6 +103,7 @@
         min-width: 0;
       }
       .question {
+        font-size: 1rem;
         font-weight: 600;
         margin: 0 0 8px;
       }
@@ -137,9 +167,11 @@
         border-radius: 4px;
         padding: 0 4px;
       }
+      /* Sublinhado: a cor sozinha não separa o link do texto em volta (fica abaixo de 3:1). */
       .answer a.cite {
         color: var(--accent);
-        text-decoration: none;
+        text-decoration: underline;
+        text-underline-offset: 2px;
       }
       .answer.draft {
         color: var(--muted);
@@ -211,13 +243,20 @@
         max-height: 160px;
         padding: 12px 14px;
         border-radius: 12px;
-        border: 1px solid var(--line);
+        border: 1px solid var(--control);
         background: var(--surface);
         color: var(--ink);
         font: inherit;
       }
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
       textarea:focus-visible,
-      button:focus-visible {
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      pre:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
@@ -241,7 +280,7 @@
       .plain {
         background: var(--surface);
         color: var(--ink);
-        border: 1px solid var(--line);
+        border: 1px solid var(--control);
       }
       .bar {
         display: flex;
@@ -265,14 +304,22 @@
       .examples button {
         background: var(--surface);
         color: var(--ink);
-        border: 1px solid var(--line);
+        border: 1px solid var(--control);
         padding: 8px 12px;
         font-weight: 400;
         font-size: 0.88rem;
       }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+          transition: none !important;
+          animation: none !important;
+        }
+      }
     </style>
   </head>
   <body>
+    <a class="skip-link" href="#input">Ir para a pergunta</a>
     <main>
       <header>
         <div class="bar">
@@ -282,16 +329,21 @@
         <p>Pergunte sobre a documentação indexada. Toda resposta vem com a fonte.</p>
         <div id="status" role="status">Conferindo o serviço…</div>
       </header>
-      <ul class="examples" id="examples">
+      <ul class="examples" id="examples" aria-label="Perguntas de exemplo">
         <li><button type="button">Como registro um plugin no Fastify?</button></li>
         <li><button type="button">Como valido um email com o Zod?</button></li>
         <li><button type="button">Qual a versão mais recente do pacote fastify?</button></li>
       </ul>
-      <section id="log" aria-live="polite"></section>
+      <!-- Sem aria-live aqui: a resposta é redesenhada a cada token e o leitor de tela
+           repetiria o texto inteiro. O aviso de fim vai para #announce. -->
+      <section id="log" aria-label="Conversa"></section>
+      <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+      <span id="new-tab" hidden>abre em nova aba</span>
     </main>
-    <form id="form">
+    <form id="form" aria-label="Enviar pergunta">
       <div class="composer">
-        <textarea id="input" rows="1" placeholder="Sua pergunta" aria-label="Sua pergunta" required></textarea>
+        <label for="input" class="sr-only">Sua pergunta</label>
+        <textarea id="input" rows="1" placeholder="Sua pergunta" required></textarea>
         <button id="send" type="submit">Enviar</button>
         <button id="stop" class="plain" type="button" hidden>Parar</button>
       </div>
@@ -329,6 +381,27 @@
           status.textContent = "Serviço indisponível.";
         });
 
+      const announcer = document.getElementById("announce");
+      // Limpa antes de escrever: a mesma frase duas vezes seguidas também é anunciada.
+      function announce(message) {
+        announcer.textContent = "";
+        setTimeout(() => {
+          announcer.textContent = message;
+        }, 50);
+      }
+
+      function reducedMotion() {
+        return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      }
+
+      // Link que abre outra aba avisa isso ao leitor de tela, sem mudar o texto visível.
+      function external(link, url) {
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.setAttribute("aria-describedby", "new-tab");
+      }
+
       function element(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -346,7 +419,9 @@
         node.textContent = "";
         text.split(/```[^\n`]*\n([\s\S]*?)```/).forEach((part, index) => {
           if (index % 2 === 1) {
+            // Focável: quem usa só teclado consegue rolar um bloco largo para os lados.
             const pre = element("pre");
+            pre.tabIndex = 0;
             pre.append(element("code", "", part.replace(/\n[ \t]*$/, "")));
             node.append(pre);
             return;
@@ -434,9 +509,8 @@
             node.append(emphasis);
           } else if (/^\[\d+\]$/.test(piece) && links.has(piece.slice(1, -1))) {
             const link = element("a", "cite", piece);
-            link.href = links.get(piece.slice(1, -1));
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
+            link.setAttribute("aria-label", `fonte ${piece.slice(1, -1)}`);
+            external(link, links.get(piece.slice(1, -1)));
             node.append(link);
           } else {
             node.append(piece);
@@ -457,9 +531,7 @@
             // Só link http(s): a URL vem de terceiros.
             if (/^https?:\/\//.test(citation.url)) {
               const link = element("a", "", citation.title);
-              link.href = citation.url;
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
+              external(link, citation.url);
               item.append(link);
             } else {
               item.append(citation.title);
@@ -469,6 +541,7 @@
           turn.root.append(list);
         }
         if (turn.searches.length) turn.root.append(renderTrace(turn.searches));
+        announce(`Resposta pronta: ${OUTCOMES[result.outcome] ?? result.outcome}.`);
         const usage = result.usage;
         const cost = usage.costUsd === undefined ? "" : ` · US$ ${usage.costUsd.toFixed(4)}`;
         turn.root.append(
@@ -520,9 +593,9 @@
           text: "",
           searches: [],
         };
-        root.append(element("p", "question", message), turn.steps, turn.answer);
+        root.append(element("h2", "question", message), turn.steps, turn.answer);
         log.append(root);
-        root.scrollIntoView({ behavior: "smooth", block: "end" });
+        root.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "end" });
 
         try {
           await receive(turn, message, signal);
@@ -531,8 +604,10 @@
           if (signal.aborted) {
             const note = turn.text ? "interrompida · texto parcial, sem conferência das fontes" : "interrompida";
             root.append(element("p", "meta", note));
+            announce("Resposta interrompida.");
           } else {
             root.append(element("p", "answer held", `Não foi possível responder: ${error.message}`));
+            announce(`Não foi possível responder: ${error.message}`);
           }
         } finally {
           root.removeAttribute("aria-busy");
@@ -585,8 +660,11 @@
         if (!message || running) return;
         const controller = new AbortController();
         running = controller;
+        // O foco não pode sumir junto com o botão escondido: passa para o Parar.
+        const fromSend = document.activeElement === send;
         send.hidden = true;
         stop.hidden = restart.hidden = false;
+        if (fromSend) stop.focus();
         input.value = "";
         try {
           await ask(message, controller.signal);
