@@ -11,6 +11,8 @@ São dois serviços:
 
 O índice de exemplo tem a documentação do Fastify v5.12.8 e do Zod v4.6.7.
 
+Neste arquivo: [arquitetura](#arquitetura) · [como rodar](#como-rodar) · [Docker Compose](#subir-com-docker-compose) · [servidor MCP](#servidor-mcp) · [testes](#testes) · [acessibilidade](#acessibilidade) · [limites](#limites-e-o-que-falta-verificar)
+
 ![A página de chat respondendo como validar um email no Zod, com as citações numeradas, a lista de fontes e o painel "Como cheguei aqui" aberto](docs/chat.jpg)
 
 ## Arquitetura
@@ -91,6 +93,29 @@ uv run bula-knowledge ingest --path ./minhas-docs --id interno # indexa uma past
 uv run bula-knowledge eval                                     # avalia a busca e grava no MLflow
 uv run bula-knowledge eval --workflow                          # avalia o RAG com LLM (gasta tokens)
 uv run mlflow ui --backend-store-uri sqlite:///../data/mlflow.db
+```
+
+## Subir com Docker Compose
+
+O [`docker-compose.yml`](docker-compose.yml) é o caminho de produção: Postgres com pgvector (`pgvector/pgvector:pg16`), o serviço de conhecimento e o agente, cada um com a própria imagem. Precisa de um `.env` na raiz, e o compose não sobe sem `POSTGRES_PASSWORD`.
+
+```bash
+cp .env.example .env                                    # LLM_PROVIDER, a chave, POSTGRES_PASSWORD e KNOWLEDGE_API_TOKEN
+docker compose up --build -d
+docker compose run --rm knowledge bula-knowledge ingest # baixa e indexa a documentação
+docker compose restart agent                            # o prompt lê a lista de documentações só na subida
+```
+
+- Só o agente publica porta, em `127.0.0.1:8200`. O banco e o serviço de conhecimento ficam na rede interna do compose. `AGENT_BIND=0.0.0.0` abre a porta para a rede; como a API não tem login e cada pergunta gasta a chave, ponha antes um proxy com autenticação.
+- `KNOWLEDGE_API_TOKEN` vale para os dois lados: o serviço de conhecimento passa a exigir o token, e o agente o envia.
+- O banco fica no volume `pgdata`, e o modelo de embedding e o banco do MLflow, no `knowledge-data`, para não baixar de novo a cada deploy.
+- As duas imagens têm `HEALTHCHECK` em `/health`, e o agente só sobe depois que o serviço de conhecimento responde.
+- Com `LLM_PROVIDER=offline` tudo sobe sem chave e sem gasto. É assim que o CI faz: monta o `.env` a partir do `.env.example` com senhas aleatórias, sobe com `docker compose up -d --wait`, indexa a pasta de exemplo dos testes e roda [`scripts/smoke-compose.mjs`](scripts/smoke-compose.mjs), que confere a API do agente e o servidor MCP contra o serviço de verdade:
+
+```bash
+docker compose run --rm -v "$PWD/knowledge/tests/fixtures/docs:/docs:ro" knowledge \
+  bula-knowledge ingest --path /docs --id exemplo --title Exemplo --base-url https://docs.example.test
+node scripts/smoke-compose.mjs
 ```
 
 ## Servidor MCP
@@ -263,12 +288,31 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 ## Testes
 
 ```bash
-cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 112 testes
+cd knowledge && uv run pytest            # 68 testes, com Postgres embutido
+cd agent && pnpm check                   # tipos, lint e 165 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
+O CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda, a cada push na `main` e a cada pull request, três jobs:
+
+| Job | Comandos |
+| --- | --- |
+| knowledge (Python) | `uv sync --all-extras --frozen`, `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, `uv run pytest` |
+| agent (Node) | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` |
+| compose (Docker) | o roteiro da seção [Subir com Docker Compose](#subir-com-docker-compose), em modo offline |
+
 Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedidos à Anthropic são conferidos contra um servidor HTTP local que guarda o corpo recebido: é assim que se fixa que não vai `temperature` nem `tool_choice` forçado, que os modelos atuais recusam.
+
+## Acessibilidade
+
+A página de chat ([`agent/src/server/chat.html`](agent/src/server/chat.html)) mira o WCAG 2.1 nível AA, nos temas claro e escuro (o tema segue o `prefers-color-scheme` do sistema).
+
+- **Contraste**: todo texto passa de 4,5:1 sobre o fundo em que aparece, e a borda do campo e dos botões claros, de 3:1. As razões são calculadas no teste a partir das próprias variáveis do CSS, então uma cor nova que reprove quebra o `pnpm test`.
+- **Teclado**: um link "Ir para a pergunta" abre a página; todo elemento focável mostra o foco; os blocos de código largos recebem foco para rolar pelas setas. Enter envia e Shift+Enter quebra a linha. Quando "Enviar" vira "Parar", o foco vai junto, e volta ao campo no fim da resposta.
+- **Leitor de tela**: o campo tem rótulo de verdade, o formulário e a conversa são regiões nomeadas, e cada pergunta é um título de nível 2, para pular de turno em turno. A resposta chega aos pedaços e é redesenhada a cada token, por isso a conversa não é região viva: uma região à parte anuncia o fim ("Resposta pronta: …"), a interrupção e o erro. Links que abrem outra aba avisam isso, e a citação `[1]` é lida como "fonte 1".
+- **Movimento**: com `prefers-reduced-motion`, a rolagem até a resposta nova deixa de ser suave.
+
+Os testes ficam em [`agent/test/chat-a11y.test.ts`](agent/test/chat-a11y.test.ts) (estrutura e contraste) e [`agent/test/chat-page.test.ts`](agent/test/chat-page.test.ts) (o comportamento, com a API de verdade). Não substituem um teste com leitor de tela real, que não foi feito.
 
 ## Limites e o que falta verificar
 
