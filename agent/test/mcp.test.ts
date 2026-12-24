@@ -66,6 +66,15 @@ describe("servidor MCP", () => {
     expect(client.getServerVersion()).toMatchObject({ name: "bula", version: "0.0.0-test" });
   });
 
+  it("diz nas instruções os argumentos de cada tool, iguais aos do esquema", async () => {
+    const { client } = await connect(new FakeKnowledge(() => contextOf([])));
+    const { tools } = await client.listTools();
+    for (const tool of tools) {
+      const names = Object.keys(tool.inputSchema.properties ?? {}).join(", ");
+      expect(client.getInstructions()).toContain(`${tool.name} { ${names} }`);
+    }
+  });
+
   it("devolve os trechos do search_docs em texto e em structuredContent", async () => {
     const knowledge = new FakeKnowledge(() => contextOf([HOOKS_CHUNK]));
     const { client, logger } = await connect(knowledge);

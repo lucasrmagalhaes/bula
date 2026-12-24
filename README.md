@@ -264,7 +264,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 111 testes
+cd agent && pnpm check                   # tipos, lint e 112 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -276,7 +276,7 @@ Nenhum teste precisa de chave. O modelo é trocado por um roteirizado, e os pedi
 - **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. Em 23/12/2026 o compose também rodou no WSL com `claude-opus-5-5` e a documentação completa: respondeu com citações, consultou o npm e disse que não encontrou o que não está no índice. Nunca foi publicado num servidor. A porta sai só em `127.0.0.1`, porque a API não tem login; `AGENT_BIND` muda isso. Depois da primeira ingestão, reinicie o agente: o prompt lê a lista de documentações só na subida.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.
-- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. No CI, o `search_docs` também é chamado pelo MCP contra o serviço de conhecimento de verdade, em modo offline. Em 23/12/2026, com o índice e o modelo reais, o MCP Inspector chamou o `search_docs` e recebeu os trechos. O Claude Code conectou com o bloco de configuração acima e listou as três tools, mas nenhuma chamada foi feita por ele. O Cursor não foi testado.
+- **Servidor MCP**: os testes cobrem o protocolo, com um cliente do SDK em memória e com o processo de verdade lido pelo stdio. No CI, o `search_docs` também é chamado pelo MCP contra o serviço de conhecimento de verdade, em modo offline. Em 23/12/2026, com o índice e o modelo reais, o MCP Inspector chamou o `search_docs` e recebeu os trechos. O Claude Code, com o bloco de configuração acima, também: em três perguntas chamou o `search_docs` e o `npm_package` e respondeu com título e URL das fontes. Antes ele errava a primeira chamada, porque chutava o nome do argumento sem ler o esquema; as instruções do servidor agora dizem os argumentos. O Cursor não foi testado.
 - **Modo offline**: é uma demonstração sem LLM. A triagem vira um corte por distância e a pergunta em português perde qualidade.
 - **`pgserver`**: serve a desenvolvimento e teste. Produção usa um Postgres de verdade via `DATABASE_URL`.
 
