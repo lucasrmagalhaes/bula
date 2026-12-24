@@ -11,6 +11,8 @@ São dois serviços:
 
 O índice de exemplo tem a documentação do Fastify v5.12.8 e do Zod v4.6.7.
 
+![A página de chat respondendo como validar um email no Zod, com as citações numeradas, a lista de fontes e o painel "Como cheguei aqui" aberto](docs/chat.jpg)
+
 ## Arquitetura
 
 ```
@@ -262,7 +264,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 
 ```bash
 cd knowledge && uv run pytest            # 53 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 110 testes
+cd agent && pnpm check                   # tipos, lint e 111 testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 

@@ -139,6 +139,40 @@ describe("página de chat", () => {
     expect(answer.textContent).not.toContain("```");
   });
 
+  it("cola no bloco de código a citação que vem sozinha logo depois dele", async () => {
+    const turn = await ask(
+      [
+        "Use `z.email()` [1]:",
+        "",
+        "```ts",
+        "z.email();",
+        "```",
+        "[1]",
+        "",
+        "Outro:",
+        "",
+        "```ts",
+        "z.url();",
+        "```",
+        "[1] traz o resto.",
+      ].join("\n"),
+    );
+    const answer = find(turn, ".answer");
+    expect([...answer.children].map((node) => `${node.tagName}.${node.className}`)).toEqual([
+      "P.",
+      "PRE.",
+      "P.code-cite",
+      "P.",
+      "PRE.",
+      "P.",
+    ]);
+    const caption = find(answer, ".code-cite");
+    expect(caption.textContent).toBe("fonte [1]");
+    expect(caption.querySelector<HTMLAnchorElement>("a.cite")?.href).toBe(HOOKS_CHUNK.url);
+    // Com texto na mesma linha, a citação abre um parágrafo comum.
+    expect(answer.lastElementChild?.textContent).toBe("[1] traz o resto.");
+  });
+
   it("não transforma em HTML o que vem do modelo nem da fonte", async () => {
     const html = "<img src=x onerror=alert(1)>";
     const turn = await ask(`- ${html} [1]\n\n\`\`\`html\n${html}\n\`\`\``, {
