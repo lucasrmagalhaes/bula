@@ -237,7 +237,7 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
   - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada. Agora só oferece a busca.
   - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos. Agora a afirmação vem com citação.
   - **Rigor demais do juiz, duas vezes:** a versão do índice, que o agente conhece pelo prompt, e o resultado de um exemplo com `registry.get`, que a execução confirma.
-- Restaram três acusações, em duas respostas. Em `zod-infer-pt`, "você não precisa manter um tipo separado" é mais forte que o "can reduce the need" da fonte. Em `absent-zod-api`, o agente explicou a categoria "Zod to X" só pelo nome e completou com `https://zod.dev` um link que a fonte traz relativo.
+- Restaram três acusações, em duas respostas. Em `zod-infer-pt`, "você não precisa manter um tipo separado" é mais forte que o "can reduce the need" da fonte. Em `absent-zod-api`, o agente explicou a categoria "Zod to X" só pelo nome e completou com `https://zod.dev` um link que a fonte traz relativo. Depois disso o prompt ganhou regras para os três casos, e a calibração passou de cinco para oito casos. **O efeito dessas regras ainda não foi medido com o modelo real.**
 - Gasto da segunda execução: 460 mil tokens de entrada e 29 mil de saída, em menos de dois minutos. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
 
 ## Teste com o modelo real
