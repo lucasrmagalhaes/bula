@@ -112,6 +112,29 @@ describe("github_latest_release", () => {
     expect(fetch.urls).toEqual([]);
   });
 
+  it.each(["fastify/..", "fastify/."])(
+    "recusa %s: nome que é só ponto mudaria o caminho da URL",
+    async (repository) => {
+      const fetch = fakeFetch({});
+      const result = await githubReleaseTool({ timeoutMs: 500, fetch }, "token-de-teste").run(
+        { repository },
+        context,
+      );
+      expect(result.note).toContain('not in the "owner/name" format');
+      expect(fetch.urls).toEqual([]);
+    },
+  );
+
+  it("aceita nome com ponto que não é só ponto", async () => {
+    const fetch = fakeFetch({});
+    await githubReleaseTool({ timeoutMs: 500, fetch }).run({ repository: "vercel/next.js" }, context);
+    await githubReleaseTool({ timeoutMs: 500, fetch }).run({ repository: "owner/..." }, context);
+    expect(fetch.urls).toEqual([
+      "https://api.github.com/repos/vercel/next.js/releases/latest",
+      "https://api.github.com/repos/owner/.../releases/latest",
+    ]);
+  });
+
   it("trata 404 como repositório sem release", async () => {
     const result = await githubReleaseTool({ timeoutMs: 500, fetch: fakeFetch({}) }).run(
       { repository: "fastify/fastify" },
