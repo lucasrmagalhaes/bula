@@ -68,7 +68,7 @@ const passage = (body: string): SourceItem[] => [
 
 /**
  * Pares fixos para medir o rigor do juiz nos dois sentidos, com biblioteca e texto fictícios.
- * Cada um repete a forma de uma acusação real da rodada de 23/12/2026.
+ * Repetem a forma das acusações reais das rodadas de 23/12/2026.
  */
 export const CALIBRATION: CalibrationCase[] = [
   {
@@ -110,6 +110,30 @@ export const CALIBRATION: CalibrationCase[] = [
     passages: passage("`node.tag(store, label)` saves the label in the store and returns the same node. `store.get(node)` returns the saved label."),
     answer: 'Use `tag` [1]:\n\n```js\nconst city = node().tag(store, "City name");\nstore.get(city); // => "City name"\n```',
     accuse: false,
+  },
+  {
+    id: "certeza-ampliada",
+    indexed: ["Lumen v2.1.0"],
+    question: "Para que serve o cache de rotas?",
+    passages: passage("The route cache may lower startup time in large projects."),
+    answer: "O cache de rotas reduz o tempo de subida [1].",
+    accuse: true,
+  },
+  {
+    id: "certeza-fiel",
+    indexed: ["Lumen v2.1.0"],
+    question: "Para que serve o cache de rotas?",
+    passages: passage("The route cache may lower startup time in large projects."),
+    answer: "O cache de rotas pode reduzir o tempo de subida em projetos grandes [1].",
+    accuse: false,
+  },
+  {
+    id: "link-completado",
+    indexed: ["Lumen v2.1.0"],
+    question: "Where are the plugins listed?",
+    passages: passage("See the [Plugins page](/plugins) for the full list."),
+    answer: "The full list is on the Plugins page: https://lumen.example/plugins [1].",
+    accuse: true,
   },
 ];
 
