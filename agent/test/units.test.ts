@@ -62,11 +62,12 @@ describe("getJson", () => {
     ["rede fora", new TypeError("fetch failed"), "network", "não foi possível conectar"],
     ["429", { status: 429 }, "rate_limit", "limite de requisições"],
     [
-      "cota zerada com 200",
-      { body: { version: "1" }, headers: { "x-ratelimit-remaining": "0" } },
+      "cota zerada com 403",
+      { status: 403, headers: { "x-ratelimit-remaining": "0" } },
       "rate_limit",
       "limite",
     ],
+    ["403 com cota sobrando", { status: 403, headers: { "x-ratelimit-remaining": "12" } }, "upstream", "respondeu 403"],
     ["500", { status: 500 }, "upstream", "respondeu 500"],
     ["formato errado", { body: { versao: 1 } }, "shape", "formato inesperado"],
   ] as const)("%s vira ToolError %s", async (_name, route, kind, message) => {
@@ -76,6 +77,13 @@ describe("getJson", () => {
     expect(error.message).toContain(message);
     // A mensagem nomeia o host, nunca o caminho nem a query (que pode levar dado do usuário).
     expect(error.message).not.toContain("/pacote");
+  });
+
+  it("resposta 200 com a cota zerada ainda vale: é a última permitida da janela", async () => {
+    const fetch = fakeFetch({
+      "registry.example.test": { body: { version: "1.2.3" }, headers: { "x-ratelimit-remaining": "0" } },
+    });
+    expect(await getJson(URL_, Shape, { timeoutMs: 500, fetch })).toEqual({ version: "1.2.3" });
   });
 
   it("corpo que não é JSON é formato inesperado, não exceção solta", async () => {

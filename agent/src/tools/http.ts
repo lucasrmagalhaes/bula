@@ -32,10 +32,12 @@ export async function getJson<S extends z.ZodType>(
   }
 
   if (response.status === 404) return null;
-  if (response.status === 429 || response.headers.get("x-ratelimit-remaining") === "0") {
-    throw new ToolError("rate_limit", `limite de requisições de ${host} atingido`);
-  }
   if (!response.ok) {
+    // Cota zerada só é recusa quando a resposta é de erro. Num 200, o cabeçalho zerado diz que esta foi a
+    // última chamada permitida da janela, e o corpo dela é válido.
+    if (response.status === 429 || response.headers.get("x-ratelimit-remaining") === "0") {
+      throw new ToolError("rate_limit", `limite de requisições de ${host} atingido`);
+    }
     throw new ToolError("upstream", `${host} respondeu ${response.status}`);
   }
 
