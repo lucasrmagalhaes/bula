@@ -2,7 +2,9 @@ import { z } from "zod";
 import { getJson, type HttpOptions } from "./http.js";
 import type { AgentTool } from "./types.js";
 
-const REPOSITORY = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9_.-]{1,100}$/;
+// O nome não pode ser "." nem "..": na URL esses dois são segmentos de caminho, e o pedido iria para
+// outro endereço da API (o GitHub também não aceita repositório com esses nomes).
+const REPOSITORY = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/(?!\.{1,2}$)[A-Za-z0-9_.-]{1,100}$/;
 const NOTES_LIMIT = 1_500;
 
 const Release = z.object({
