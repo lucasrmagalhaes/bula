@@ -25,9 +25,6 @@ const TIMEOUT_MESSAGE =
 const servers: Server[] = [];
 let app: FastifyInstance | undefined;
 
-/** Teto da espera por algo que tem de acontecer: não atrasa o teste que passa. */
-const WAIT = { timeout: 20_000 };
-
 beforeEach(() => {
   // Só o que o código da casa usa. Sockets e o `poll` do vitest seguem no relógio de verdade.
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -35,7 +32,7 @@ beforeEach(() => {
 
 /** Espera a chamada ficar em curso e então faz o prazo acabar. */
 async function expire(inFlight: () => number, limitMs: number, calls = 1): Promise<void> {
-  await expect.poll(inFlight, WAIT).toBe(calls);
+  await expect.poll(inFlight).toBe(calls);
   await vi.advanceTimersByTimeAsync(limitMs);
 }
 
@@ -116,7 +113,7 @@ describe("prazo da pergunta", () => {
     const error = await failure;
     expect(error).toBeInstanceOf(TurnTimeoutError);
     expect((error as Error).message).toContain("passou do limite de 2 s");
-    await expect.poll(() => provider.hungUp, WAIT).toBe(1);
+    await expect.poll(() => provider.hungUp).toBe(1);
     expect(provider.requests).toBe(1);
   });
 
@@ -127,7 +124,7 @@ describe("prazo da pergunta", () => {
     const failure = expect(agent.ask("hooks?", { threadId: THREAD })).rejects.toThrow(TIMEOUT_MESSAGE);
     await expire(() => service.requests, 200);
     await failure;
-    await expect.poll(() => service.hungUp, WAIT).toBe(1);
+    await expect.poll(() => service.hungUp).toBe(1);
     expect(model.calls).toHaveLength(1);
     expect((await agent.ask("oi", { threadId: THREAD })).answer).toBe("Oi.");
   });
@@ -167,7 +164,7 @@ describe("prazo da pergunta", () => {
       .catch((error: unknown) => error);
     // A terceira espera na fila até o fim do prazo dela, que é o mesmo da primeira.
     const third = agent.ask("na fila", { threadId: THREAD }).catch((error: unknown) => error);
-    await expect.poll(() => service.requests, WAIT).toBe(1);
+    await expect.poll(() => service.requests).toBe(1);
     leave.abort();
     // Sai da fila na hora, sem esperar a primeira nem chamar o modelo.
     expect(await second).toMatchObject({ message: "pergunta interrompida" });
@@ -185,7 +182,7 @@ describe("prazo da pergunta", () => {
     const agent = agentWith(clientOf(service.url), 400, model);
     let firstEnded = false;
     const first = agent.ask("hooks?", { threadId: THREAD }).catch(() => (firstEnded = true));
-    await expect.poll(() => service.requests, WAIT).toBe(1);
+    await expect.poll(() => service.requests).toBe(1);
     // O relógio está parado: se esta esperasse a primeira, não terminaria nunca.
     await expect(
       agent.ask("cancelada", { threadId: THREAD, signal: AbortSignal.abort() }),
@@ -222,10 +219,10 @@ describe("quem fecha a página no meio", () => {
     const pending = post(`${address}${path}`, leave.signal)
       .then((response) => response.text())
       .catch(() => "saiu");
-    await expect.poll(() => service.requests, WAIT).toBe(1);
+    await expect.poll(() => service.requests).toBe(1);
     leave.abort();
     expect(await pending).toBe("saiu");
-    await expect.poll(() => service.hungUp, WAIT).toBe(1);
+    await expect.poll(() => service.hungUp).toBe(1);
     expect(model.calls).toHaveLength(1);
     expect((await fetch(`${address}/health`)).status).toBe(200);
   });
