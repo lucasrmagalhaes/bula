@@ -95,6 +95,7 @@ describe("getJson", () => {
 describe("prompt de sistema", () => {
   it("nomeia o que está indexado", () => {
     const prompt = buildSystemPrompt(["Fastify v5.12.8", "Zod v4.6.7"]);
+    expect(prompt).toContain("Citations go in the prose, never only in code.");
     expect(prompt).toContain("Indexed documentation: Fastify v5.12.8, Zod v4.6.7.");
   });
 

@@ -14,7 +14,7 @@ import { MemorySaver } from "@langchain/langgraph";
 import { anySignal } from "../abort.js";
 import type { AgentTool } from "../tools/types.js";
 import { buildAgentGraph, closeInterruptedCalls, type SearchStep, type Usage } from "./graph.js";
-import type { Outcome, Verdict } from "./guardrails.js";
+import type { Outcome, Source, Verdict } from "./guardrails.js";
 
 export interface Citation {
   n: number;
@@ -29,6 +29,8 @@ export interface ChatResult {
   answer: string;
   outcome: Outcome;
   citations: Citation[];
+  /** Só na resposta retida: o que as consultas acharam, para a pessoa conferir por conta própria. */
+  consulted?: Citation[];
   steps: number;
   usage: Usage & { costUsd?: number };
   tookMs: number;
@@ -165,7 +167,8 @@ export class Agent {
       options.signal?.throwIfAborted();
       const state = (await this.graph.getState(config)).values as {
         final: Verdict | null;
-        turn: { steps: number; usage: Usage };
+        sources: Source[];
+        turn: { steps: number; usage: Usage; consulted: number[] };
       };
       if (!state.final) throw new Error("o grafo terminou sem veredito");
       yield {
@@ -175,12 +178,10 @@ export class Agent {
           requestId,
           answer: state.final.answer,
           outcome: state.final.outcome,
-          citations: state.final.citations.map(({ n, kind, title, url }) => ({
-            n,
-            kind,
-            title,
-            url,
-          })),
+          citations: state.final.citations.map(toCitation),
+          ...(state.final.outcome === "blocked" && state.turn.consulted.length > 0
+            ? { consulted: consultedSources(state.sources, state.turn.consulted) }
+            : {}),
           steps: state.turn.steps,
           usage: { ...state.turn.usage, costUsd: this.cost(state.turn.usage) },
           tookMs: Math.round(performance.now() - started),
@@ -232,6 +233,19 @@ export class Agent {
       await this.checkpointer.deleteThread(oldest);
     }
   }
+}
+
+function toCitation({ n, kind, title, url }: Source): Citation {
+  return { n, kind, title, url };
+}
+
+/** Uma entrada por endereço: dois trechos da mesma seção são o mesmo link. */
+function consultedSources(sources: Source[], numbers: number[]): Citation[] {
+  const wanted = new Set(numbers);
+  const byUrl = new Map(
+    sources.filter((source) => wanted.has(source.n)).map((source) => [source.url, source]),
+  );
+  return [...byUrl.values()].map(toCitation);
 }
 
 /** Nunca resolve; rejeita quando o sinal aborta. */

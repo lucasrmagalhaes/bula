@@ -519,6 +519,27 @@
         }
       }
 
+      function sourceItem(source, prefix) {
+        const item = element("li");
+        item.append(prefix);
+        // Só link http(s): a URL vem de terceiros.
+        if (/^https?:\/\//.test(source.url)) {
+          const link = element("a", "", source.title);
+          external(link, source.url);
+          item.append(link);
+        } else {
+          item.append(source.title);
+        }
+        return item;
+      }
+
+      // Devolve a pergunta para tentar de novo, sem apagar o que já foi digitado depois.
+      function giveBack(message) {
+        if (input.value) return;
+        input.value = message;
+        fitInput();
+      }
+
       function renderDone(turn, result) {
         turn.steps.remove();
         renderAnswer(turn.answer, result.answer, result.citations);
@@ -526,21 +547,18 @@
         if (!["answered", "direct"].includes(result.outcome)) turn.answer.classList.add("held");
         if (result.citations.length) {
           const list = element("ul", "sources");
-          for (const citation of result.citations) {
-            const item = element("li");
-            item.append(`[${citation.n}] `);
-            // Só link http(s): a URL vem de terceiros.
-            if (/^https?:\/\//.test(citation.url)) {
-              const link = element("a", "", citation.title);
-              external(link, citation.url);
-              item.append(link);
-            } else {
-              item.append(citation.title);
-            }
-            list.append(item);
-          }
+          for (const citation of result.citations) list.append(sourceItem(citation, `[${citation.n}] `));
           turn.root.append(list);
         }
+        if (result.consulted?.length) {
+          const box = element("div", "consulted");
+          const list = element("ul", "sources");
+          // Sem o número: ele faria a lista parecer a citação da resposta.
+          for (const source of result.consulted) list.append(sourceItem(source, ""));
+          box.append(element("p", "meta", "Fontes consultadas, que a resposta não citou:"), list);
+          turn.root.append(box);
+        }
+        if (result.outcome === "blocked") giveBack(turn.message);
         if (turn.searches.length) turn.root.append(renderTrace(turn.searches));
         announce(`Resposta pronta: ${OUTCOMES[result.outcome] ?? result.outcome}.`);
         const usage = result.usage;
@@ -589,6 +607,7 @@
         root.setAttribute("aria-busy", "true");
         const turn = {
           root,
+          message,
           steps: element("p", "steps", "enviando…"),
           answer: element("div", "answer draft"),
           text: "",
@@ -612,11 +631,7 @@
             if (turn.text) root.append(element("p", "meta", "texto parcial, sem conferência das fontes"));
             root.append(element("p", "answer held", `Não foi possível responder: ${reason}`));
             announce(`Não foi possível responder: ${reason}`);
-            // Devolve a pergunta para tentar de novo, sem apagar o que já foi digitado depois.
-            if (!input.value) {
-              input.value = message;
-              fitInput();
-            }
+            giveBack(message);
           }
         } finally {
           root.removeAttribute("aria-busy");

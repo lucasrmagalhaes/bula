@@ -31,6 +31,9 @@ async function main(): Promise<void> {
       for (const citation of result.citations) {
         console.log(`[${citation.n}] ${citation.title}\n    ${citation.url}`);
       }
+      for (const source of result.consulted ?? []) {
+        console.log(`- consultada: ${source.title}\n    ${source.url}`);
+      }
       console.error(
         `[bula] ${result.outcome} · ${result.steps} passo(s) · ` +
           `${result.usage.inputTokens}+${result.usage.outputTokens} tokens · ${result.tookMs} ms`,

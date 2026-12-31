@@ -89,4 +89,21 @@ describe("guardrail de saída", () => {
     const text = "Espalhe com ...args e veja .env na raiz [1].";
     expect(judge({ ...base, text }).answer).toBe(text);
   });
+
+  it("fonte só em comentário de código: retém e diz isso", () => {
+    const text = "Assim:\n\n```js\napp.addHook('onRequest', fn); // roda antes [1]\n```";
+    expect(judge({ ...base, text })).toEqual({
+      outcome: "blocked",
+      answer: MESSAGES.blocked_in_code,
+      citations: [],
+    });
+    // Índice de vetor não é fonte escrita no lugar errado.
+    const index = judge({ ...base, text: "```js\nconst a = lista[1];\n```" });
+    expect(index.answer).toBe(MESSAGES.blocked);
+  });
+
+  it("fonte já numerada num turno anterior conta como encontrada", () => {
+    const verdict = judge({ ...base, turnSourceStart: 2, consulted: 1, text: "Sem citar." });
+    expect(verdict).toMatchObject({ outcome: "blocked", answer: MESSAGES.blocked });
+  });
 });

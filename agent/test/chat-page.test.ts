@@ -339,4 +339,18 @@ describe("página de chat", () => {
     send("E agora?");
     await expect.poll(last).toBe("Não foi possível responder: sem conexão com o serviço");
   });
+
+  it("resposta retida: explica, lista as fontes consultadas e devolve a pergunta", async () => {
+    const turn = await ask("Funciona assim, pode confiar.");
+    expect(turn.querySelector(".answer.held")?.textContent).toMatch(/foi retida/);
+    expect(turn.textContent).not.toContain("pode confiar");
+    expect(turn.querySelector(".consulted p")?.textContent).toBe(
+      "Fontes consultadas, que a resposta não citou:",
+    );
+    expect(turn.querySelector<HTMLAnchorElement>(".consulted a")?.href).toBe(HOOKS_CHUNK.url);
+    // Sem número: não são citações desta resposta.
+    expect(turn.querySelector(".consulted li")?.textContent).toBe("Hooks › onRequest");
+    const input = find(turn.ownerDocument, "#input") as HTMLTextAreaElement;
+    await expect.poll(() => input.value).toBe("Quando roda o onRequest?");
+  });
 });

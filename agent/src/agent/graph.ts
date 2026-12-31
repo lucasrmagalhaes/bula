@@ -49,6 +49,8 @@ export interface TurnState {
   toolCalls: number;
   toolErrors: number;
   sourceStart: number;
+  /** Números das fontes que as consultas do turno devolveram, novas ou não. */
+  consulted: number[];
   usage: Usage;
 }
 
@@ -58,6 +60,7 @@ const emptyTurn = (): TurnState => ({
   toolCalls: 0,
   toolErrors: 0,
   sourceStart: 0,
+  consulted: [],
   usage: { inputTokens: 0, outputTokens: 0, llmCalls: 0 },
 });
 
@@ -132,6 +135,7 @@ export function buildAgentGraph(deps: GraphDeps) {
     const numbered = new Map(state.sources.map((source) => [source.key, source.n]));
     const added: Source[] = [];
     let usage = state.turn.usage;
+    const consulted = new Set(state.turn.consulted);
     let errors = 0;
     const searches: SearchStep[] = [];
     const messages = calls.map((call, index) => {
@@ -164,6 +168,7 @@ export function buildAgentGraph(deps: GraphDeps) {
           numbered.set(key, n);
           added.push({ n, kind: item.kind, title: item.title, url: item.url, key });
         }
+        consulted.add(n);
         return `[${n}] ${neutralizeFence(item.title)}\nURL: ${item.url}\n${neutralizeFence(item.body)}`;
       });
       return toolMessage(call, fenceResult(call.name, blocks), "success");
@@ -177,6 +182,7 @@ export function buildAgentGraph(deps: GraphDeps) {
         ...state.turn,
         toolCalls: state.turn.toolCalls + calls.length,
         toolErrors: state.turn.toolErrors + errors,
+        consulted: [...consulted],
         usage,
       },
     };
@@ -190,6 +196,7 @@ export function buildAgentGraph(deps: GraphDeps) {
         text: last?.text ?? "",
         sources: state.sources,
         turnSourceStart: state.turn.sourceStart,
+        consulted: state.turn.consulted.length,
         toolCalls: state.turn.toolCalls,
         toolErrors: state.turn.toolErrors,
       }),
