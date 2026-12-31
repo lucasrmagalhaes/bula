@@ -12,6 +12,7 @@ from dataclasses import dataclass
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bula_knowledge import __version__
 from bula_knowledge.config import Settings, get_settings
@@ -62,6 +63,32 @@ def build_deps(settings: Settings) -> Deps:
     return Deps(settings, db, embedder, searcher, workflow)
 
 
+class BodyLimit:
+    """Recusa corpo acima do limite sem guardá-lo inteiro: o FastAPI lê tudo antes de conferir
+    o token e o tamanho da pergunta."""
+
+    def __init__(self, app: ASGIApp, max_bytes: Callable[[], int]) -> None:
+        self._app = app
+        self._max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        limit = self._max_bytes()
+        read = 0
+
+        async def limited() -> Message:
+            nonlocal read
+            message = await receive()
+            read += len(message.get("body", b""))
+            if read > limit:
+                raise HTTPException(status_code=413, detail=f"corpo acima de {limit} bytes")
+            return message
+
+        await self._app(scope, limited, send)
+
+
 def create_app(deps: Deps | None = None) -> FastAPI:
     """Com `deps`, a aplicação usa as dependências recebidas (testes). Sem, monta as reais."""
 
@@ -77,6 +104,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             app.state.deps.db.close()
 
     app = FastAPI(title="Bula Knowledge", version=__version__, lifespan=lifespan)
+
+    app.add_middleware(BodyLimit, max_bytes=lambda: app.state.deps.settings.max_body_bytes)
 
     @app.middleware("http")
     async def request_context(
