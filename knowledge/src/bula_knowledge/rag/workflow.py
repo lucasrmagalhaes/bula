@@ -15,6 +15,7 @@ pergunta e a triagem vira um corte por distância vetorial.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from operator import add
 from typing import Annotated, Any, Literal, TypedDict
@@ -29,6 +30,17 @@ from bula_knowledge.schemas import Chunk, ContextResponse, Usage
 from bula_knowledge.search import Searcher
 
 log = logging.getLogger("bula.knowledge.rag")
+
+_FENCE_TAG = re.compile(r"<(/?)(passage)\b", re.IGNORECASE)
+
+
+def _neutralize(text: str) -> str:
+    """O texto é de terceiros: não pode abrir nem fechar a cerca `<passage>` do pedido."""
+    return _FENCE_TAG.sub(r"&lt;\1\2", text)
+
+
+def _attribute(text: str) -> str:
+    return _neutralize(text).replace('"', "&quot;")
 
 
 class SearchPlan(BaseModel):
@@ -154,8 +166,8 @@ class RagWorkflow:
         if self._llm is not None and candidates:
             limit = self._settings.rag_passage_chars
             passages = "\n\n".join(
-                f'<passage id="{c.id}" source="{c.source}" heading="{c.heading}">\n'
-                f"{c.content[:limit]}\n</passage>"
+                f'<passage id="{c.id}" source="{c.source}" heading="{_attribute(c.heading)}">\n'
+                f"{_neutralize(c.content[:limit])}\n</passage>"
                 for c in candidates
             )
             user = f"Question:\n{state['question']}\n\nPassages:\n{passages}"
