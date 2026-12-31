@@ -311,4 +311,32 @@ describe("página de chat", () => {
     await expect.poll(() => document.querySelector(".turn .meta")).not.toBeNull();
     expect((model.calls[1] ?? []).map((message) => message.type)).toEqual(["system", "human"]);
   });
+
+  it("erro: diz o motivo em português, avisa do texto sem conferência e devolve a pergunta", async () => {
+    const { document, send } = await open([say("Oi.")], new FakeKnowledge(() => contextOf([])));
+    const input = find(document, "#input") as HTMLTextAreaElement;
+    const window = document.defaultView as unknown as { fetch: unknown };
+    const last = () => document.querySelector(".turn:last-child .held")?.textContent;
+
+    send("x".repeat(2_001));
+    await expect.poll(last).toBe(
+      "Não foi possível responder: a pergunta passa do limite de 2000 caracteres",
+    );
+    expect(input.value).toHaveLength(2_001);
+
+    // A conexão fecha sem o evento final: não pode ficar "pensando…" para sempre.
+    window.fetch = () =>
+      Promise.resolve(new Response('event: token\ndata: {"text":"Metade [1]"}\n\n'));
+    send("Quando roda o onRequest?");
+    await expect.poll(last).toBe("Não foi possível responder: a resposta foi cortada antes do fim");
+    expect(document.querySelector(".turn:last-child .steps")).toBeNull();
+    expect(document.querySelector(".turn:last-child .meta")?.textContent).toBe(
+      "texto parcial, sem conferência das fontes",
+    );
+    expect(input.value).toBe("Quando roda o onRequest?");
+
+    window.fetch = () => Promise.reject(new TypeError("Failed to fetch"));
+    send("E agora?");
+    await expect.poll(last).toBe("Não foi possível responder: sem conexão com o serviço");
+  });
 });

@@ -27,10 +27,19 @@ export interface AppDeps {
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { agent, config } = deps;
 
-  const ChatBody = z.object({
-    message: z.string().trim().min(1).max(config.agent.maxMessageChars),
-    threadId: z.uuid().optional(),
-  });
+  const maxChars = config.agent.maxMessageChars;
+  // As mensagens aparecem na página de chat.
+  const ChatBody = z.object(
+    {
+      message: z
+        .string("falta a pergunta, no campo message")
+        .trim()
+        .min(1, "a pergunta está vazia")
+        .max(maxChars, `a pergunta passa do limite de ${maxChars} caracteres`),
+      threadId: z.uuid("threadId não é um uuid").optional(),
+    },
+    "o corpo precisa ser um objeto JSON",
+  );
 
   const app = Fastify({
     logger: {
@@ -155,7 +164,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     // Erro interno não vaza detalhe para o cliente; o id permite achar o log.
     return reply.code(status).send({
       error: status === 429 ? "rate_limited" : status >= 500 ? "internal" : "bad_request",
-      message: status >= 500 ? "erro interno" : error.message,
+      message:
+        status === 429
+          ? "muitas perguntas em pouco tempo; espere um minuto e tente de novo"
+          : status >= 500
+            ? "erro interno"
+            : error.message,
       requestId: request.id,
     });
   });
@@ -166,7 +180,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 function badRequest(reply: FastifyReply, error: z.ZodError): FastifyReply {
   return reply.code(400).send({
     error: "bad_request",
-    message: error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "),
+    message: error.issues.map((issue) => issue.message).join("; "),
   });
 }
 

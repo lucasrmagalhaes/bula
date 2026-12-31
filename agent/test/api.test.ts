@@ -133,7 +133,10 @@ describe("API HTTP", () => {
     expect((await send()).statusCode).toBe(200);
     const blocked = await send();
     expect(blocked.statusCode).toBe(429);
-    expect(blocked.json()).toMatchObject({ error: "rate_limited" });
+    expect(blocked.json()).toMatchObject({
+      error: "rate_limited",
+      message: "muitas perguntas em pouco tempo; espere um minuto e tente de novo",
+    });
   });
 
   it("POST /v1/chat/stream transmite passos, tokens e o resultado em SSE", async () => {

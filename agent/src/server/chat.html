@@ -106,6 +106,7 @@
         font-size: 1rem;
         font-weight: 600;
         margin: 0 0 8px;
+        overflow-wrap: anywhere;
       }
       .steps {
         color: var(--muted);
@@ -606,8 +607,16 @@
             root.append(element("p", "meta", note));
             announce("Resposta interrompida.");
           } else {
-            root.append(element("p", "answer held", `Não foi possível responder: ${error.message}`));
-            announce(`Não foi possível responder: ${error.message}`);
+            // O fetch e a leitura avisam queda de rede com TypeError e texto em inglês.
+            const reason = error.name === "TypeError" ? "sem conexão com o serviço" : error.message;
+            if (turn.text) root.append(element("p", "meta", "texto parcial, sem conferência das fontes"));
+            root.append(element("p", "answer held", `Não foi possível responder: ${reason}`));
+            announce(`Não foi possível responder: ${reason}`);
+            // Devolve a pergunta para tentar de novo, sem apagar o que já foi digitado depois.
+            if (!input.value) {
+              input.value = message;
+              fitInput();
+            }
           }
         } finally {
           root.removeAttribute("aria-busy");
@@ -649,11 +658,19 @@
               renderDraft(turn.answer, turn.text);
             } else if (event === "done") {
               renderDone(turn, data);
+              return;
             } else if (event === "error") {
               throw new Error(data.message);
             }
           }
         }
+        throw new Error("a resposta foi cortada antes do fim");
+      }
+
+      // O campo cresce com o texto até o max-height; depois disso, rola.
+      function fitInput() {
+        input.style.height = "auto";
+        input.style.height = `${input.scrollHeight + 2}px`;
       }
 
       async function submit(message) {
@@ -666,6 +683,7 @@
         stop.hidden = restart.hidden = false;
         if (fromSend) stop.focus();
         input.value = "";
+        fitInput();
         try {
           await ask(message, controller.signal);
         } finally {
@@ -694,6 +712,7 @@
         event.preventDefault();
         submit(input.value.trim());
       });
+      input.addEventListener("input", fitInput);
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();

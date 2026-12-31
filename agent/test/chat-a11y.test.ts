@@ -187,4 +187,8 @@ describe("estilos de acessibilidade", () => {
     expect(CSS).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
     expect(HTML).toContain('matchMedia?.("(prefers-reduced-motion: reduce)")');
   });
+
+  it("quebra a palavra longa da pergunta, para a página não rolar para o lado", () => {
+    expect(/\.question \{[^}]*overflow-wrap: anywhere/.test(HTML)).toBe(true);
+  });
 });
