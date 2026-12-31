@@ -169,7 +169,7 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 
 **Citação conferível.** A ingestão baixa cada fonte do GitHub numa tag fixa e grava o commit. Toda citação é um link para o arquivo naquele commit, com a âncora da seção. Em MDX vai o número da linha (`?plain=1#L286`): o GitHub mostra MDX como Markdown e, no meio do JSX, perde títulos e âncoras.
 
-**Quem libera a resposta é o código.** O modelo redige; o guardrail decide. Resposta com citação válida sai, sem as citações que apontam para fonte inexistente. Se houve consulta e nada voltou, sai uma mensagem fixa de "não encontrei" e o texto do modelo é descartado. Se havia fontes e a resposta não cita nenhuma, ela fica retida. Sem consulta, só passa resposta curta. Um `[1]` dentro de código é índice, não citação, e o código da resposta sai como o modelo escreveu.
+**Quem libera a resposta é o código.** O modelo redige; o guardrail decide. Resposta com citação válida sai, sem as citações que apontam para fonte inexistente. Se houve consulta e nada voltou, sai uma mensagem fixa de "não encontrei" e o texto do modelo é descartado. Se havia fontes e a resposta não cita nenhuma, ela fica retida. Sem consulta, só passa resposta curta. Um `[1]` dentro de código é índice, não citação, e o código da resposta sai como o modelo escreveu. Quando a resposta fica retida, a página diz o motivo, lista as fontes consultadas e devolve a pergunta ao campo.
 
 **Todo laço tem teto fora do modelo.** O agente tem limite de chamadas por pergunta (`AGENT_MAX_STEPS`) e o RAG, de tentativas (`RAG_MAX_ATTEMPTS`). Ao bater o teto do agente, as chamadas de tool pendentes recebem um resultado de "não executada", para o histórico continuar válido no turno seguinte.
 
@@ -203,7 +203,7 @@ uv run bula-knowledge eval --no-mlflow --report eval/reports/retrieval.json
 
 - Em pergunta com identificador exato, a híbrida acerta 12 de 12; a vetorial, 11.
 - Em português a híbrida acerta 70%, contra 92% em inglês. O modelo de embedding é pequeno e o corpus é em inglês. A etapa de reescrita do RAG existe para fechar essa distância.
-- Num índice atualizado por cima do anterior, em vez de refeito, uma pergunta trocou a 1ª posição pela 2ª e o MRR da híbrida ficou em 0,694. O acerto não mudou. A causa não foi investigada.
+- O resultado é o mesmo num índice novo, num refeito por cima do anterior e num atualizado em parte: conferido nas 44 perguntas, nos três modos. Antes não era. O índice HNSW é aproximado e, com o padrão do pgvector (`ef_search` 40), perdia vizinhos próximos quando o planejador o escolhia; e o empate de nota seguia o id do trecho, que muda na reindexação. Agora a busca usa `ef_search` 200, desempata pelo lugar do trecho no corpus e, com filtro por fonte, ordena de forma exata.
 - O relatório traz a latência de cada busca, mas ela depende da máquina e do que mais está rodando nela.
 - A fórmula da perna textual e o limiar de cobertura foram escolhidos neste mesmo conjunto, então os números são otimistas: não há conjunto separado de validação.
 
@@ -251,10 +251,11 @@ As avaliações abaixo gastam tokens de um provedor, e nenhuma tem relatório gu
 - `LLM_FAST_MODEL` separa o modelo das etapas curtas do RAG do modelo do agente, e `LLM_EFFORT` vem em `low` para elas.
 - Cada resposta devolve os tokens gastos, somando os do RAG, e o custo em dólar se os preços estiverem configurados.
 - Reingestão só vetoriza documento que mudou (hash do conteúdo).
-- Se o cliente desconecta no meio do streaming, o grafo é interrompido.
+- Se a pessoa para ou fecha a página, o grafo é interrompido e o cancelamento chega às chamadas em curso, inclusive as do serviço de conhecimento.
 
 **Latência**
-- Tempo limite em toda chamada externa, com erro tipado.
+- Tempo limite em toda chamada externa, com erro tipado. `LLM_TIMEOUT_MS` vale para cada chamada ao modelo, nos três provedores.
+- Prazo por pergunta: `AGENT_TURN_TIMEOUT_MS` (120 s) no agente e `KNOWLEDGE_REQUEST_TIMEOUT_MS` (40 s) numa busca do serviço de conhecimento. No fim dele a pessoa recebe um aviso, e a chamada em curso é cancelada, com a conexão ao provedor fechada. A vetorização da pergunta roda na CPU e não se interrompe no meio.
 - As tools pedidas na mesma rodada executam em paralelo.
 - O modelo de embedding é carregado na subida, e a vetorização da pergunta tem cache.
 - Depois de cada carga a ingestão roda `ANALYZE`: sem isso a busca textual caía num plano ruim até o autovacuum passar.
