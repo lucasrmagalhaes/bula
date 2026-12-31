@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { Agent } from "../src/agent/agent.js";
-import { loadConfig, type Config } from "../src/config.js";
+import { loadConfig } from "../src/config.js";
 import { buildApp } from "../src/server/app.js";
 import { buildTools } from "../src/tools/index.js";
 import {
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 async function start(steps: Step[], env: Record<string, string> = {}): Promise<FastifyInstance> {
-  const config: Config = loadConfig({ LOG_LEVEL: "silent", ...env });
+  const config = loadConfig({ LOG_LEVEL: "silent", ...env });
   const agent = new Agent({
     model: new ScriptedChatModel(steps),
     tools: buildTools({

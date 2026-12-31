@@ -6,7 +6,7 @@
  *   1. suba o serviço: `uv run --all-extras bula-knowledge serve` (com o índice ingerido)
  *   2. rode: `pnpm test:live`
  */
-import { AIMessage, type BaseMessage } from "@langchain/core/messages";
+import { AIMessage } from "@langchain/core/messages";
 import { describe, expect, it } from "vitest";
 import { Agent } from "../../src/agent/agent.js";
 import { MESSAGES } from "../../src/agent/guardrails.js";
@@ -31,7 +31,7 @@ function agentWith(steps: Step[], maxSteps = 4): Agent {
 }
 
 /** Faz o papel do modelo que leu o resultado: cita a primeira fonte numerada que recebeu. */
-const citeFirstSource: Step = (messages: BaseMessage[]) => {
+const citeFirstSource: Step = (messages) => {
   const number = /\[(\d+)\] /.exec(messages.at(-1)?.text ?? "")?.[1];
   return new AIMessage(number ? `Resposta sustentada pela fonte [${number}].` : "Sem fonte.");
 };
