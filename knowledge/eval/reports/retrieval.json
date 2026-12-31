@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T19:45:46+00:00",
+  "at": "2026-12-31T19:51:33+00:00",
   "golden_sha256": "4a5080aa4021b830f7db15230f7d6426b067acbbbaf3fb5f2f167b138a3b1641",
   "params": {
     "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
@@ -39,8 +39,8 @@
       "metrics": {
         "hit_rate_at_5": 0.8182,
         "mrr_at_5": 0.7053,
-        "latency_p50_ms": 86.0,
-        "latency_p95_ms": 222.5,
+        "latency_p50_ms": 36.3,
+        "latency_p95_ms": 72.3,
         "cases": 44.0,
         "hit_rate_at_5_lang_en": 0.9167,
         "hit_rate_at_5_lang_pt": 0.7,
@@ -54,7 +54,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 211.1,
+          "took_ms": 36.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#hooks",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-server",
@@ -67,7 +67,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 329.0,
+          "took_ms": 26.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
@@ -80,7 +80,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 168.8,
+          "took_ms": 26.5,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#register",
@@ -93,7 +93,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 143.7,
+          "took_ms": 26.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
@@ -106,7 +106,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 145.7,
+          "took_ms": 26.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#headers",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#log",
@@ -119,7 +119,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 75.9,
+          "took_ms": 30.4,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#properties",
@@ -132,7 +132,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 165.8,
+          "took_ms": 32.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#validate-your-data",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation",
@@ -145,7 +145,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 79.1,
+          "took_ms": 27.4,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
@@ -158,7 +158,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 74.2,
+          "took_ms": 28.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#what-the-default-error-handler-sends",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#writeearlyhintshints-callback",
@@ -171,7 +171,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 114.9,
+          "took_ms": 22.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
@@ -184,7 +184,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 131.8,
+          "took_ms": 29.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#environment-specific-configuration",
@@ -197,7 +197,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 222.5,
+          "took_ms": 38.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#using-custom-loggers",
@@ -210,7 +210,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 181.3,
+          "took_ms": 42.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
@@ -223,7 +223,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 63.8,
+          "took_ms": 31.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
@@ -236,7 +236,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 123.0,
+          "took_ms": 54.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#appjs",
@@ -249,7 +249,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 28.7,
+          "took_ms": 53.0,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs",
@@ -262,7 +262,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 3,
-          "took_ms": 31.2,
+          "took_ms": 41.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#shutdown-lifecycle",
@@ -275,7 +275,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 52.1,
+          "took_ms": 45.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#the-solutionbusiness",
@@ -288,7 +288,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 64.2,
+          "took_ms": 45.2,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L122",
@@ -301,7 +301,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 340.2,
+          "took_ms": 52.2,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/index.mdx?plain=1#L108",
@@ -314,7 +314,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 181.4,
+          "took_ms": 60.8,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/basics.mdx?plain=1#L57",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#custom-validator-best-practices",
@@ -327,7 +327,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 131.1,
+          "took_ms": 42.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#conclusion",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2633",
@@ -340,7 +340,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 112.0,
+          "took_ms": 43.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3278",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#json-schema-to-typescript",
@@ -353,7 +353,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 105.7,
+          "took_ms": 43.4,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
@@ -366,7 +366,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 73.0,
+          "took_ms": 53.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-customization.mdx?plain=1#L58",
@@ -379,7 +379,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 65.3,
+          "took_ms": 55.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#errors",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2435",
@@ -392,7 +392,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 33.4,
+          "took_ms": 72.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L463",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
@@ -405,7 +405,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 34.5,
+          "took_ms": 74.6,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
@@ -418,7 +418,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 5,
-          "took_ms": 106.5,
+          "took_ms": 59.7,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10",
@@ -431,7 +431,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 119.4,
+          "took_ms": 88.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1",
@@ -444,7 +444,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 81.5,
+          "took_ms": 43.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L422",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L167",
@@ -457,7 +457,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 143.8,
+          "took_ms": 30.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1516",
@@ -470,7 +470,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 116.5,
+          "took_ms": 33.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#content-type-parser",
@@ -483,7 +483,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 64.7,
+          "took_ms": 17.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#callnotfound",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
@@ -496,7 +496,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 62.1,
+          "took_ms": 22.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#signal",
@@ -509,7 +509,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 90.5,
+          "took_ms": 22.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#hijack",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#sent",
@@ -522,7 +522,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 108.2,
+          "took_ms": 29.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#prevalidation",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#route-level-hooks",
@@ -535,7 +535,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 41.9,
+          "took_ms": 28.4,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#hascontenttypeparser",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#addcontenttypeparser",
@@ -548,7 +548,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 61.7,
+          "took_ms": 36.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L140",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
@@ -561,7 +561,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 43.4,
+          "took_ms": 28.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L604",
@@ -574,7 +574,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 2,
-          "took_ms": 71.7,
+          "took_ms": 41.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L45",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L55",
@@ -587,7 +587,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 2,
-          "took_ms": 36.0,
+          "took_ms": 34.7,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L210",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L13",
@@ -600,7 +600,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 34.5,
+          "took_ms": 43.8,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L126",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L289",
@@ -613,7 +613,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 24.6,
+          "took_ms": 19.2,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1965",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2019",
@@ -628,8 +628,8 @@
       "metrics": {
         "hit_rate_at_5": 0.7273,
         "mrr_at_5": 0.625,
-        "latency_p50_ms": 68.55,
-        "latency_p95_ms": 110.6,
+        "latency_p50_ms": 18.0,
+        "latency_p95_ms": 34.6,
         "cases": 44.0,
         "hit_rate_at_5_lang_en": 0.75,
         "hit_rate_at_5_lang_pt": 0.7,
@@ -643,7 +643,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 42.0,
+          "took_ms": 24.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
@@ -656,7 +656,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 60.2,
+          "took_ms": 21.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
@@ -669,7 +669,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 42.3,
+          "took_ms": 26.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
@@ -682,7 +682,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 34.6,
+          "took_ms": 16.5,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
@@ -695,7 +695,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 43.8,
+          "took_ms": 17.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#request-1",
@@ -708,7 +708,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 42.1,
+          "took_ms": 15.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#properties",
@@ -721,7 +721,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 31.3,
+          "took_ms": 64.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#body-content-type-validation",
@@ -734,7 +734,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 32.0,
+          "took_ms": 13.6,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
@@ -747,7 +747,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 46.8,
+          "took_ms": 12.5,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#custom-error-handler-for-stream-replies",
@@ -760,7 +760,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 69.9,
+          "took_ms": 18.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
@@ -773,7 +773,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 55.5,
+          "took_ms": 16.0,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
@@ -786,7 +786,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 55.2,
+          "took_ms": 13.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#using-custom-loggers",
@@ -799,7 +799,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 50.8,
+          "took_ms": 13.0,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#hasroute",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
@@ -812,7 +812,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 71.9,
+          "took_ms": 10.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
@@ -825,7 +825,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 103.1,
+          "took_ms": 12.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#aws",
@@ -838,7 +838,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 77.9,
+          "took_ms": 13.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs",
@@ -851,7 +851,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 197.1,
+          "took_ms": 15.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#methods",
@@ -864,7 +864,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 58.2,
+          "took_ms": 12.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#the-solutionbusiness",
@@ -877,7 +877,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 73.6,
+          "took_ms": 16.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L674",
@@ -890,7 +890,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 64.5,
+          "took_ms": 12.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/index.mdx?plain=1#L108",
@@ -903,7 +903,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 4,
-          "took_ms": 112.5,
+          "took_ms": 12.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation-messages-with-other-validation-libraries",
@@ -916,7 +916,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 90.9,
+          "took_ms": 17.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#conclusion",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2633",
@@ -929,7 +929,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 4,
-          "took_ms": 80.7,
+          "took_ms": 16.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
@@ -942,7 +942,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 85.4,
+          "took_ms": 17.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
@@ -955,7 +955,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 98.6,
+          "took_ms": 13.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-customization.mdx?plain=1#L58",
@@ -968,7 +968,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 88.0,
+          "took_ms": 11.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#errors",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2435",
@@ -981,7 +981,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 80.7,
+          "took_ms": 18.6,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L567",
@@ -994,7 +994,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 75.1,
+          "took_ms": 36.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
@@ -1007,7 +1007,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 75.0,
+          "took_ms": 24.1,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
@@ -1020,7 +1020,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 76.9,
+          "took_ms": 19.6,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1",
@@ -1033,7 +1033,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 63.8,
+          "took_ms": 21.1,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L209",
@@ -1046,7 +1046,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 79.3,
+          "took_ms": 32.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1516",
@@ -1059,7 +1059,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 110.6,
+          "took_ms": 34.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#content-type-parser",
@@ -1072,7 +1072,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 53.5,
+          "took_ms": 22.2,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#callnotfound",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
@@ -1085,7 +1085,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 2,
-          "took_ms": 67.2,
+          "took_ms": 26.0,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#signal",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
@@ -1098,7 +1098,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 42.7,
+          "took_ms": 18.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#hijack",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#sent",
@@ -1111,7 +1111,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 40.2,
+          "took_ms": 24.9,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#prevalidation",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#route-level-hooks",
@@ -1124,7 +1124,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 72.5,
+          "took_ms": 21.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#hascontenttypeparser",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#addcontenttypeparser",
@@ -1137,7 +1137,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 74.7,
+          "took_ms": 19.5,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L140",
@@ -1150,7 +1150,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 90.2,
+          "took_ms": 27.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1",
@@ -1163,7 +1163,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 2,
-          "took_ms": 37.5,
+          "took_ms": 20.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L45",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L55",
@@ -1176,7 +1176,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 60.1,
+          "took_ms": 14.4,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1#L694",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/zod.mdx?plain=1",
@@ -1189,7 +1189,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 88.9,
+          "took_ms": 25.7,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L126",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L289",
@@ -1202,7 +1202,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 49.8,
+          "took_ms": 20.9,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1965",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2019",
@@ -1217,8 +1217,8 @@
       "metrics": {
         "hit_rate_at_5": 0.4545,
         "mrr_at_5": 0.3701,
-        "latency_p50_ms": 56.85,
-        "latency_p95_ms": 120.3,
+        "latency_p50_ms": 41.9,
+        "latency_p95_ms": 62.5,
         "cases": 44.0,
         "hit_rate_at_5_lang_en": 0.8333,
         "hit_rate_at_5_lang_pt": 0.0,
@@ -1232,7 +1232,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 111.4,
+          "took_ms": 44.4,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#compile",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#hooks",
@@ -1245,7 +1245,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 64.5,
+          "took_ms": 33.1,
           "top": []
         },
         {
@@ -1254,7 +1254,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 87.0,
+          "took_ms": 42.8,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#register",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
@@ -1267,7 +1267,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 35.9,
+          "took_ms": 35.1,
           "top": []
         },
         {
@@ -1276,7 +1276,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 63.6,
+          "took_ms": 69.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#add-custom-contenttypeparser-to-fastify-instance-and-define-endpoints",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#headers",
@@ -1289,7 +1289,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 60.9,
+          "took_ms": 25.5,
           "top": []
         },
         {
@@ -1298,7 +1298,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 129.1,
+          "took_ms": 59.4,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#body-content-type-validation",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#core-concepts",
@@ -1311,7 +1311,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 77.5,
+          "took_ms": 35.2,
           "top": []
         },
         {
@@ -1320,7 +1320,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 97.5,
+          "took_ms": 49.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#seterrorhandler",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Routes.md#routes-options",
@@ -1333,7 +1333,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 120.3,
+          "took_ms": 43.6,
           "top": []
         },
         {
@@ -1342,7 +1342,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 117.4,
+          "took_ms": 45.0,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#disablerequestlogging",
@@ -1355,7 +1355,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 82.4,
+          "took_ms": 43.9,
           "top": []
         },
         {
@@ -1364,7 +1364,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 120.5,
+          "took_ms": 50.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#example",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
@@ -1377,7 +1377,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 85.5,
+          "took_ms": 38.0,
           "top": []
         },
         {
@@ -1386,7 +1386,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 53.7,
+          "took_ms": 50.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#google-cloud-run",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#appjs",
@@ -1399,7 +1399,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 46.4,
+          "took_ms": 36.9,
           "top": []
         },
         {
@@ -1408,7 +1408,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 60.0,
+          "took_ms": 50.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#shutdown-lifecycle",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
@@ -1421,7 +1421,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 53.4,
+          "took_ms": 36.2,
           "top": []
         },
         {
@@ -1430,7 +1430,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 51.4,
+          "took_ms": 46.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L122",
@@ -1443,7 +1443,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 32.3,
+          "took_ms": 62.5,
           "top": []
         },
         {
@@ -1452,7 +1452,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 2,
-          "took_ms": 67.9,
+          "took_ms": 48.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#putting-it-to-thetest",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/basics.mdx?plain=1#L57",
@@ -1465,7 +1465,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 83.6,
+          "took_ms": 37.4,
           "top": []
         },
         {
@@ -1474,7 +1474,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 5,
-          "took_ms": 83.2,
+          "took_ms": 39.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#json-schema-to-typescript",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typescript",
@@ -1487,7 +1487,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 72.0,
+          "took_ms": 41.0,
           "top": []
         },
         {
@@ -1496,7 +1496,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 41.6,
+          "took_ms": 62.5,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Migration-Guide-V4.md#error-handling-composition-3261",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
@@ -1509,7 +1509,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 42.4,
+          "took_ms": 40.7,
           "top": []
         },
         {
@@ -1518,7 +1518,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 1,
-          "took_ms": 49.7,
+          "took_ms": 47.7,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L463",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L15",
@@ -1531,7 +1531,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 72.0,
+          "took_ms": 48.8,
           "top": []
         },
         {
@@ -1540,7 +1540,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 4,
-          "took_ms": 79.9,
+          "took_ms": 49.0,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/library-authors.mdx?plain=1#L74",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10",
@@ -1553,7 +1553,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 79.6,
+          "took_ms": 50.5,
           "top": []
         },
         {
@@ -1562,7 +1562,7 @@
           "lang": "en",
           "kind": "paraphrase",
           "rank": 3,
-          "took_ms": 53.6,
+          "took_ms": 51.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L451",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L422",
@@ -1575,7 +1575,7 @@
           "lang": "pt",
           "kind": "paraphrase",
           "rank": null,
-          "took_ms": 39.5,
+          "took_ms": 45.9,
           "top": []
         },
         {
@@ -1584,7 +1584,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 64.1,
+          "took_ms": 50.7,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#fastify-error-codes",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
@@ -1597,7 +1597,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 30.6,
+          "took_ms": 33.3,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
@@ -1610,7 +1610,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 29.6,
+          "took_ms": 32.1,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#hooks"
@@ -1622,7 +1622,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 40.9,
+          "took_ms": 33.8,
           "top": []
         },
         {
@@ -1631,7 +1631,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 40.3,
+          "took_ms": 34.0,
           "top": []
         },
         {
@@ -1640,7 +1640,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 41.0,
+          "took_ms": 25.6,
           "top": [
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#using-addcontenttypeparser-with-fastifyregister",
             "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#correct-usage",
@@ -1653,7 +1653,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 36.3,
+          "took_ms": 20.8,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L166",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L155",
@@ -1666,7 +1666,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 1,
-          "took_ms": 48.7,
+          "took_ms": 17.1,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L604"
@@ -1678,7 +1678,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 47.6,
+          "took_ms": 15.1,
           "top": []
         },
         {
@@ -1687,7 +1687,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": 2,
-          "took_ms": 46.2,
+          "took_ms": 15.3,
           "top": [
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L166",
             "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L225",
@@ -1700,7 +1700,7 @@
           "lang": "pt",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 24.0,
+          "took_ms": 13.0,
           "top": []
         },
         {
@@ -1709,7 +1709,7 @@
           "lang": "en",
           "kind": "identifier",
           "rank": null,
-          "took_ms": 12.8,
+          "took_ms": 9.3,
           "top": []
         }
       ]
