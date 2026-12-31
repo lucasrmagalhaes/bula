@@ -11,7 +11,7 @@ import { readFile } from "node:fs/promises";
 import rateLimit from "@fastify/rate-limit";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import { z } from "zod";
-import { ThreadFullError, type Agent, type AgentEvent } from "../agent/agent.js";
+import { ThreadFullError, TurnTimeoutError, type Agent, type AgentEvent } from "../agent/agent.js";
 import type { Config } from "../config.js";
 
 const PAGE = new URL("./chat.html", import.meta.url);
@@ -92,16 +92,26 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.post("/v1/chat", limited, async (request, reply) => {
     const body = ChatBody.safeParse(request.body);
     if (!body.success) return badRequest(reply, body.error);
+    const abort = abortOnLeave(reply);
     try {
       const result = await agent.ask(body.data.message, {
         threadId: body.data.threadId,
         requestId: request.id,
+        signal: abort.signal,
       });
       request.log.info(summary(result), "chat");
       return result;
     } catch (error) {
       if (error instanceof ThreadFullError) {
         return reply.code(409).send({ error: "thread_full", message: error.message });
+      }
+      if (error instanceof TurnTimeoutError) {
+        request.log.warn({ timeoutMs: error.timeoutMs }, "turno passou do prazo");
+        return reply.code(504).send({ error: "timeout", message: error.message });
+      }
+      if (abort.signal.aborted) {
+        request.log.info("cliente desconectou; turno interrompido");
+        return reply.code(499).send();
       }
       throw error;
     }
@@ -114,12 +124,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     // Vai no cabeçalho, antes da resposta: quem interrompe o primeiro turno segue na mesma conversa.
     const threadId = body.data.threadId ?? randomUUID();
 
-    // Se o cliente desconectar, o grafo para em vez de seguir gastando tokens. O evento
-    // é o da resposta: o `close` do pedido dispara assim que o corpo termina de ser lido.
-    const abort = new AbortController();
-    reply.raw.on("close", () => {
-      if (!reply.raw.writableFinished) abort.abort();
-    });
+    const abort = abortOnLeave(reply);
 
     reply.hijack();
     reply.raw.writeHead(200, {
@@ -149,6 +154,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         request.log.info("cliente desconectou; turno interrompido");
       } else if (error instanceof ThreadFullError) {
         send("error", { error: "thread_full", message: error.message });
+      } else if (error instanceof TurnTimeoutError) {
+        request.log.warn({ timeoutMs: error.timeoutMs }, "turno passou do prazo");
+        send("error", { error: "timeout", message: error.message });
       } else {
         request.log.error({ err: error }, "falha no turno");
         send("error", { error: "internal", message: "falha ao responder" });
@@ -175,6 +183,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
 
   return app;
+}
+
+/**
+ * Se o cliente desconectar, o grafo para em vez de seguir gastando tokens. O evento é o da
+ * resposta: o `close` do pedido dispara assim que o corpo termina de ser lido.
+ */
+function abortOnLeave(reply: FastifyReply): AbortController {
+  const abort = new AbortController();
+  reply.raw.on("close", () => {
+    if (!reply.raw.writableFinished) abort.abort();
+  });
+  return abort;
 }
 
 function badRequest(reply: FastifyReply, error: z.ZodError): FastifyReply {

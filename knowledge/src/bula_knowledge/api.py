@@ -168,7 +168,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         _check_length(body.query, deps.settings.max_question_chars)
         chunks, took_ms = await run_within(
             request,
-            deps.settings.request_timeout_ms,
+            deps.settings.knowledge_request_timeout_ms,
             lambda: deps.searcher.search(
                 body.query,
                 k=body.k or deps.settings.search_k,
@@ -187,7 +187,7 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         _check_length(body.question, deps.settings.max_question_chars)
         result = await run_within(
             request,
-            deps.settings.request_timeout_ms,
+            deps.settings.knowledge_request_timeout_ms,
             lambda: deps.workflow.run(
                 body.question, body.sources, request_id=request.state.request_id
             ),

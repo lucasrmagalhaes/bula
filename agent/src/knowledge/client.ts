@@ -6,6 +6,7 @@
  * como `undefined` no meio do agente.
  */
 import { z } from "zod";
+import { anySignal } from "../abort.js";
 
 export const ChunkSchema = z.object({
   id: z.number().int(),
@@ -76,7 +77,7 @@ export interface KnowledgeClientOptions {
 export interface KnowledgeApi {
   context(
     question: string,
-    options?: { sources?: string[]; requestId?: string },
+    options?: { sources?: string[]; requestId?: string; signal?: AbortSignal },
   ): Promise<ContextResponse>;
   sources(): Promise<SourcesResponse>;
 }
@@ -90,13 +91,14 @@ export class KnowledgeClient implements KnowledgeApi {
 
   context(
     question: string,
-    options: { sources?: string[]; requestId?: string } = {},
+    options: { sources?: string[]; requestId?: string; signal?: AbortSignal } = {},
   ): Promise<ContextResponse> {
     return this.request(
       "/v1/context",
       ContextResponseSchema,
       { question, sources: options.sources ?? null },
       options.requestId,
+      options.signal,
     );
   }
 
@@ -109,6 +111,7 @@ export class KnowledgeClient implements KnowledgeApi {
     schema: S,
     body?: unknown,
     requestId?: string,
+    signal?: AbortSignal,
   ): Promise<z.infer<S>> {
     const headers: Record<string, string> = { accept: "application/json" };
     if (body !== undefined) headers["content-type"] = "application/json";
@@ -121,7 +124,7 @@ export class KnowledgeClient implements KnowledgeApi {
         method: body === undefined ? "GET" : "POST",
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
-        signal: AbortSignal.timeout(this.options.timeoutMs),
+        signal: anySignal(signal, AbortSignal.timeout(this.options.timeoutMs)),
       });
     } catch (error) {
       if (error instanceof Error && error.name === "TimeoutError") {
@@ -133,6 +136,10 @@ export class KnowledgeClient implements KnowledgeApi {
       throw new KnowledgeError("unavailable", "serviço de conhecimento fora do ar");
     }
 
+    // O serviço tem um prazo próprio, menor que o daqui, e avisa quando ele acaba.
+    if (response.status === 504) {
+      throw new KnowledgeError("timeout", "a busca passou do prazo do serviço de conhecimento", 504);
+    }
     if (!response.ok) {
       throw new KnowledgeError(
         "http",

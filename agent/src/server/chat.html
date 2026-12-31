@@ -624,6 +624,9 @@
       }
 
       async function receive(turn, message, signal) {
+        // O id nasce aqui: quem para antes do primeiro byte da resposta segue na mesma conversa.
+        // Fora de HTTPS e da própria máquina não há randomUUID, e vale o id que o servidor manda.
+        threadId ??= crypto.randomUUID?.();
         const response = await fetch("/v1/chat/stream", {
           method: "POST",
           headers: { "content-type": "application/json" },

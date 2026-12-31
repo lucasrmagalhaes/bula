@@ -4,12 +4,14 @@
  * Controles de custo que ficam aqui, fora do modelo:
  * - teto de turnos por conversa (o histórico só cresce, então a conversa tem fim);
  * - teto de conversas em memória, com descarte da menos usada;
- * - um turno por vez em cada conversa, para o histórico não se intercalar.
+ * - um turno por vez em cada conversa, para o histórico não se intercalar;
+ * - prazo por pergunta, que cancela a chamada ao modelo ou à tool que estiver em curso.
  */
 import { randomUUID } from "node:crypto";
 import type { BaseChatModel } from "@langchain/core/language_models/chat_models";
 import { AIMessage, AIMessageChunk, HumanMessage, type BaseMessage } from "@langchain/core/messages";
 import { MemorySaver } from "@langchain/langgraph";
+import { anySignal } from "../abort.js";
 import type { AgentTool } from "../tools/types.js";
 import { buildAgentGraph, closeInterruptedCalls, type SearchStep, type Usage } from "./graph.js";
 import type { Outcome, Verdict } from "./guardrails.js";
@@ -44,6 +46,8 @@ export interface AgentOptions {
   maxSteps: number;
   maxTurns: number;
   maxThreads?: number;
+  /** Prazo da pergunta inteira, com a espera na fila. Sem ele, não há prazo. */
+  turnTimeoutMs?: number;
   price?: { inputPerMTok: number; outputPerMTok: number };
   onToolFailure?: (tool: string, error: unknown, requestId: string) => void;
 }
@@ -58,6 +62,17 @@ export class ThreadFullError extends Error {
   constructor(readonly maxTurns: number) {
     super(`a conversa chegou ao limite de ${maxTurns} perguntas; comece uma nova`);
     this.name = "ThreadFullError";
+  }
+}
+
+export class TurnTimeoutError extends Error {
+  constructor(readonly timeoutMs: number) {
+    const seconds = (timeoutMs / 1000).toLocaleString("pt-BR");
+    super(
+      `a pergunta passou do limite de ${seconds} s e foi interrompida; ` +
+        "tente de novo ou divida em perguntas menores",
+    );
+    this.name = "TurnTimeoutError";
   }
 }
 
@@ -91,9 +106,25 @@ export class Agent {
   }
 
   async *stream(message: string, options: AskOptions = {}): AsyncGenerator<AgentEvent> {
+    const limit = this.options.turnTimeoutMs;
+    const deadline = new AbortController();
+    const timer = limit === undefined ? undefined : setTimeout(() => { deadline.abort(); }, limit);
+    try {
+      yield* this.turn(message, { ...options, signal: anySignal(options.signal, deadline.signal) });
+    } catch (error) {
+      if (limit !== undefined && deadline.signal.aborted && !options.signal?.aborted) {
+        throw new TurnTimeoutError(limit);
+      }
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  private async *turn(message: string, options: AskOptions): AsyncGenerator<AgentEvent> {
     const threadId = options.threadId ?? randomUUID();
     const requestId = options.requestId ?? randomUUID();
-    const release = await this.acquire(threadId);
+    const release = await this.acquire(threadId, options.signal);
     try {
       const config = {
         configurable: { thread_id: threadId, requestId },
@@ -131,6 +162,7 @@ export class Agent {
         }
       }
 
+      options.signal?.throwIfAborted();
       const state = (await this.graph.getState(config)).values as {
         final: Verdict | null;
         turn: { steps: number; usage: Usage };
@@ -167,8 +199,8 @@ export class Agent {
     return Math.round(usd * 1e6) / 1e6;
   }
 
-  /** Fila por conversa: devolve a função que libera a vez. */
-  private async acquire(threadId: string): Promise<() => void> {
+  /** Fila por conversa: devolve a função que libera a vez. Quem aborta na fila sai dela. */
+  private async acquire(threadId: string, signal?: AbortSignal): Promise<() => void> {
     const previous = this.locks.get(threadId) ?? Promise.resolve();
     let release!: () => void;
     const current = new Promise<void>((resolve) => {
@@ -176,11 +208,18 @@ export class Agent {
     });
     const tail = previous.then(() => current);
     this.locks.set(threadId, tail);
-    await previous;
-    return () => {
+    const free = () => {
       release();
       if (this.locks.get(threadId) === tail) this.locks.delete(threadId);
     };
+    try {
+      await Promise.race([previous, aborted(signal)]);
+      signal?.throwIfAborted();
+    } catch (error) {
+      free();
+      throw error;
+    }
+    return free;
   }
 
   private async touch(threadId: string): Promise<void> {
@@ -193,6 +232,13 @@ export class Agent {
       await this.checkpointer.deleteThread(oldest);
     }
   }
+}
+
+/** Nunca resolve; rejeita quando o sinal aborta. */
+function aborted(signal?: AbortSignal): Promise<never> {
+  return new Promise((_resolve, reject) => {
+    signal?.addEventListener("abort", () => { reject(new Error("pergunta interrompida")); }, { once: true });
+  });
 }
 
 function finishedSearches(node: string, update: unknown): SearchStep[] | undefined {

@@ -51,12 +51,11 @@ export async function createChatModel(llm: Config["llm"]): Promise<BaseChatModel
       });
     }
     case "google": {
-      const { ChatGoogleGenerativeAI } = await import("@langchain/google-genai");
-      return new ChatGoogleGenerativeAI({
-        model: llm.model,
-        apiKey: llm.apiKey,
-        maxRetries: llm.maxRetries,
-      });
+      const { TimedGoogleModel } = await import("./google.js");
+      return new TimedGoogleModel(
+        { model: llm.model, apiKey: llm.apiKey, maxRetries: llm.maxRetries },
+        llm.timeoutMs,
+      );
     }
     case "offline":
       return new OfflineChatModel({});

@@ -80,7 +80,7 @@ def serve(provider: _SlowProvider, indexed: Database, embedder: HashEmbedder) ->
     servers: list[tuple[uvicorn.Server, threading.Thread]] = []
 
     def start(timeout_ms: int) -> str:
-        settings = _settings(provider, request_timeout_ms=timeout_ms)
+        settings = _settings(provider, knowledge_request_timeout_ms=timeout_ms)
         searcher = Searcher(indexed, embedder, candidates=30, rrf_k=60)
         workflow = RagWorkflow(searcher, build_structured_llm(settings), settings)
         app = create_app(Deps(settings, indexed, embedder, searcher, workflow))
