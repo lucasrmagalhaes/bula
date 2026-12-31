@@ -70,6 +70,10 @@ class Settings(BaseSettings):
     knowledge_port: int = Field(8100, ge=1, le=65535)
     knowledge_api_token: SecretStr | None = None
     max_question_chars: int = Field(2_000, ge=50)
+    max_body_bytes: int = Field(64 * 1024, ge=1024)
+    # Prazo de um pedido inteiro. Fica abaixo do KNOWLEDGE_TIMEOUT_MS do agente (45 s), para a
+    # resposta de prazo chegar a ele em vez de a conexão cair.
+    knowledge_request_timeout_ms: int = Field(40_000, gt=0)
 
     # MLflow. Sem MLFLOW_TRACKING_URI, usa um SQLite em DATA_DIR.
     mlflow_tracking_uri: str | None = None

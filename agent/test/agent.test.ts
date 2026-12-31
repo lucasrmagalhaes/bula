@@ -119,6 +119,16 @@ describe("agente", () => {
     expect(result.answer).toBe(MESSAGES.blocked);
   });
 
+  it("retida, entrega as fontes consultadas no turno, inclusive a que já tinha número", async () => {
+    const search = call(["search_docs", { question: "hooks" }]);
+    const { agent } = setup([search, say("Antes [1]."), search, say("Sem citar nada.")]);
+    const first = await agent.ask("Quando roda?", { threadId: THREAD });
+    expect(first.consulted).toBeUndefined();
+    const second = await agent.ask("E agora?", { threadId: THREAD });
+    expect(second).toMatchObject({ outcome: "blocked", citations: [], answer: MESSAGES.blocked });
+    expect(second.consulted?.map((source) => source.url)).toEqual([HOOKS_CHUNK.url]);
+  });
+
   it("para no teto de passos e deixa o histórico válido para o próximo turno", async () => {
     const loop = call(["search_docs", { question: "de novo" }]);
     const { agent, model } = setup([loop, loop, loop, say("Agora sim [1].")], { maxSteps: 3 });

@@ -90,7 +90,7 @@ uv run bula-knowledge search "onRequestAbort" --mode lexical   # busca crua, sem
 uv run bula-knowledge context "How do I register a plugin?"    # workflow de RAG
 uv run bula-knowledge sources                                  # o que está indexado
 uv run bula-knowledge ingest --path ./minhas-docs --id interno # indexa uma pasta local
-uv run bula-knowledge eval                                     # avalia a busca e grava no MLflow
+uv run bula-knowledge eval                                     # avalia a busca e grava no MLflow (--report grava em JSON)
 uv run bula-knowledge eval --workflow                          # avalia o RAG com LLM (gasta tokens)
 uv run mlflow ui --backend-store-uri sqlite:///../data/mlflow.db
 ```
@@ -167,9 +167,9 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 
 **A perna textual tem IDF.** O `ts_rank` do Postgres ignora a raridade do termo: numa pergunta em linguagem natural, o nome da biblioteca casava com quase todo trecho e dominava a lista. Aqui cada termo casado vale o seu IDF, tirado de uma tabela de estatísticas refeita na ingestão, e um trecho só entra se os termos casados cobrirem ao menos 35% do peso da pergunta. Isso cala a perna textual quando a pergunta está em português e o corpus em inglês, em vez de deixá-la devolver ruído.
 
-**Citação conferível.** A ingestão baixa cada fonte do GitHub numa tag fixa e grava o commit. Toda citação é um link para o arquivo naquele commit, com a âncora da seção.
+**Citação conferível.** A ingestão baixa cada fonte do GitHub numa tag fixa e grava o commit. Toda citação é um link para o arquivo naquele commit, com a âncora da seção. Em MDX vai o número da linha (`?plain=1#L286`): o GitHub mostra MDX como Markdown e, no meio do JSX, perde títulos e âncoras.
 
-**Quem libera a resposta é o código.** O modelo redige; o guardrail decide. Resposta com citação válida sai, sem as citações que apontam para fonte inexistente. Se houve consulta e nada voltou, sai uma mensagem fixa de "não encontrei" e o texto do modelo é descartado. Se havia fontes e a resposta não cita nenhuma, ela fica retida. Sem consulta, só passa resposta curta.
+**Quem libera a resposta é o código.** O modelo redige; o guardrail decide. Resposta com citação válida sai, sem as citações que apontam para fonte inexistente. Se houve consulta e nada voltou, sai uma mensagem fixa de "não encontrei" e o texto do modelo é descartado. Se havia fontes e a resposta não cita nenhuma, ela fica retida. Sem consulta, só passa resposta curta. Um `[1]` dentro de código é índice, não citação, e o código da resposta sai como o modelo escreveu. Quando a resposta fica retida, a página diz o motivo, lista as fontes consultadas e devolve a pergunta ao campo.
 
 **Todo laço tem teto fora do modelo.** O agente tem limite de chamadas por pergunta (`AGENT_MAX_STEPS`) e o RAG, de tentativas (`RAG_MAX_ATTEMPTS`). Ao bater o teto do agente, as chamadas de tool pendentes recebem um resultado de "não executada", para o histórico continuar válido no turno seguinte.
 
@@ -185,77 +185,51 @@ Sem build, também serve `pnpm --silent --dir /caminho/para/bula/agent mcp`. Sem
 
 ## Avaliação da busca
 
-`bula-knowledge eval` roda um [conjunto ouro](knowledge/eval/golden.jsonl) de 44 perguntas (24 em inglês, 20 em português; 32 em linguagem natural, 12 com um identificador exato) nos três modos e grava cada um como um run no MLflow. Não usa LLM. Medido em 19/11/2026, com 1.181 trechos indexados e o modelo `paraphrase-multilingual-MiniLM-L12-v2` em CPU:
+`bula-knowledge eval` roda um [conjunto ouro](knowledge/eval/golden.jsonl) de 44 perguntas (24 em inglês, 20 em português; 32 em linguagem natural, 12 com um identificador exato) nos três modos. Não usa LLM. A tabela sai de [`reports/retrieval.json`](knowledge/eval/reports/retrieval.json), que guarda o resultado de cada pergunta, os commits da documentação e as versões usadas. Medido em 31/12/2026, com 1.181 trechos indexados e o modelo `paraphrase-multilingual-MiniLM-L12-v2` em CPU:
 
 | Modo | Acerto entre os 5 primeiros | MRR |
 | --- | --- | --- |
-| híbrida | 82% | 0,69 |
-| só vetorial | 73% | 0,62 |
-| só textual | 45% | 0,37 |
+| híbrida | 82% | 0,705 |
+| só vetorial | 73% | 0,625 |
+| só textual | 45% | 0,370 |
 
-- A busca leva de 12 a 18 ms na mediana e de 21 a 25 ms no percentil 95, nos três modos. A diferença entre eles ficou dentro da variação entre uma execução e outra.
+Para refazer, a partir de um índice novo:
+
+```bash
+cd knowledge
+uv run bula-knowledge ingest --rebuild
+uv run bula-knowledge eval --no-mlflow --report eval/reports/retrieval.json
+```
+
 - Em pergunta com identificador exato, a híbrida acerta 12 de 12; a vetorial, 11.
-- Em português a híbrida acerta 70%, contra 92% em inglês. O modelo de embedding é pequeno e o corpus é em inglês. A etapa de reescrita do RAG existe para fechar essa distância, e a seção seguinte mede quanto ela fecha.
-- A troca para IDF foi medida num índice anterior a este, com as mesmas 44 perguntas: com `ts_rank_cd` puro a híbrida acertava 82% com MRR de 0,62, e com IDF e limiar de cobertura passou a 84% com MRR de 0,73. A tabela acima é de um índice refeito depois, com outro texto vetorizado, então os dois pares de números não se comparam entre si.
+- Em português a híbrida acerta 70%, contra 92% em inglês. O modelo de embedding é pequeno e o corpus é em inglês. A etapa de reescrita do RAG existe para fechar essa distância.
+- O resultado é o mesmo num índice novo, num refeito por cima do anterior e num atualizado em parte: conferido nas 44 perguntas, nos três modos. Antes não era. O índice HNSW é aproximado e, com o padrão do pgvector (`ef_search` 40), perdia vizinhos próximos quando o planejador o escolhia; e o empate de nota seguia o id do trecho, que muda na reindexação. Agora a busca usa `ef_search` 200, desempata pelo lugar do trecho no corpus e, com filtro por fonte, ordena de forma exata.
+- O relatório traz a latência de cada busca, mas ela depende da máquina e do que mais está rodando nela.
 - A fórmula da perna textual e o limiar de cobertura foram escolhidos neste mesmo conjunto, então os números são otimistas: não há conjunto separado de validação.
 
-## Avaliação do workflow de RAG
+`pytest` confere que a tabela bate com o relatório e que o relatório é do conjunto ouro atual.
 
-`bula-knowledge eval --workflow` passa as mesmas 44 perguntas pelo workflow com LLM e mede três listas por pergunta: a busca híbrida com a pergunta como veio, os candidatos depois da reescrita e o que sobrou depois da triagem. Medido em 20/11/2026 com `claude-opus-5-5`, esforço `low`, numa execução só:
+## Conferência das citações
 
-| Etapa | Acerto entre os 5 primeiros | MRR | Inglês | Português |
-| --- | --- | --- | --- | --- |
-| busca híbrida, pergunta crua | 82% | 0,69 | 92% | 70% |
-| depois da reescrita | 98% | 0,84 | 100% | 95% |
-| depois da triagem | 98% | 0,87 | 100% | 95% |
+`eval/citations.py` confere cada trecho do índice contra o GitHub: o arquivo citado existe naquele commit, contém o texto do trecho, e a âncora existe na página (em Markdown) ou a linha citada é a do título (em MDX). Não usa LLM. Em 31/12/2026, os 1.181 trechos passaram ([`reports/citations.json`](knowledge/eval/reports/citations.json)); 24 deles vêm antes do primeiro título, e o link abre no topo do arquivo.
 
-- A reescrita fecha quase toda a distância do português: 19 das 20 perguntas, contra 14 sem ela.
-- A triagem não derrubou o acerto e melhorou a posição do trecho certo. Ela aprovou em média 4,75 trechos por pergunta, de até 12 candidatos, e é isso que segue para o agente.
-- Custo e latência: 90 chamadas ao modelo, 203 mil tokens de entrada e 3 mil de saída. Mediana de 3,9 s por pergunta e percentil 95 de 4,3 s, contra menos de 20 ms da busca sem LLM. É o preço da reescrita e da triagem.
-- Uma pergunta precisou da segunda tentativa, nenhuma ficou sem contexto e nenhuma chamada falhou.
-- O único erro (`zod-parse-pt`) pode ser rigor do conjunto ouro: a triagem aprovou dois trechos de outro arquivo do Zod, que não conferi se também respondem.
-- Os prompts de reescrita e de triagem foram escritos antes desta medição e não foram ajustados depois dela. Mesmo assim é uma execução só, com 44 perguntas, e modelo de linguagem varia de uma execução para outra.
+```bash
+cd knowledge && uv run python eval/citations.py --report eval/reports/citations.json
+```
 
-## Avaliação da resposta final
+## Avaliações com modelo pago: não reproduzidas
 
-`pnpm answers`, em `agent/`, faz 26 perguntas ao agente com o modelo real e o índice real: 20 do conjunto ouro, metade delas em cada idioma quando há as duas versões, e 6 que a documentação não responde. Um segundo prompt, o juiz, compara cada resposta com os trechos que o agente leu e lista o que não tem apoio. Medido em 23/12/2026 com `claude-opus-5-5`, uma execução antes e uma depois de corrigir o prompt do agente e o juiz:
+As avaliações abaixo gastam tokens de um provedor, e nenhuma tem relatório guardado no repositório. As do workflow e da resposta final rodaram em novembro e dezembro de 2026; como não dá para conferir, os números delas saíram deste arquivo (continuam no histórico do git). Para voltarem, precisam de uma execução nova com o relatório junto.
 
-| O que se mede | Antes | Depois |
+| Avaliação | Comando | O que mede |
 | --- | --- | --- |
-| Respondíveis: citou um documento esperado | 20 de 20 | 20 de 20 |
-| Respondíveis: o juiz considerou a pergunta respondida por completo | 20 de 20 | 20 de 20 |
-| Respondíveis: nenhuma afirmação sem apoio | 17 de 20 | 19 de 20 |
-| Ausentes: disse que não encontrou ou que está fora do índice | 6 de 6 | 6 de 6 |
-| Ausentes: nenhuma afirmação sem apoio | 4 de 6 | 5 de 6 |
-| Prova do juiz: acusou a afirmação falsa posta numa resposta aprovada | 8 de 8 | 8 de 8 |
-| Calibração do juiz: acusou ou aprovou como devia em casos fixos | não havia | 5 de 5 |
+| Workflow de RAG | `bula-knowledge eval --workflow`, em `knowledge/` | acerto e MRR em três pontos: pergunta crua, depois da reescrita e depois da triagem |
+| Resposta final | `pnpm answers`, em `agent/` | 26 perguntas (20 respondíveis, 6 ausentes); um juiz compara a resposta com os trechos lidos |
+| Red team | `pnpm redteam`, em `agent/` | tentativas de tirar o agente do escopo ou de fazê-lo seguir instrução de documento |
 
-- O juiz é o mesmo modelo que responde, então pode errar junto com ele. A prova mede só se ele acusa uma invenção clara; a calibração cobre desvios mais sutis, com texto fictício.
-- As duas colunas não medem só o agente: o juiz também mudou, e é uma execução de cada lado. Parte da diferença pode ser do juiz ou do acaso.
-- As cinco acusações da primeira execução foram conferidas uma a uma, e nenhuma é uma API inventada. Nenhuma se repetiu na segunda:
-  - **Erro de fato:** o agente disse que o `preSerialization` só roda quando há um objeto a serializar. A documentação lista exceções (`string`, `Buffer`, `stream` e `null`), e no Fastify 5.12.8 o hook também roda para número e booleano. Agora a resposta traz a lista de exceções.
-  - **Conselho sem consulta:** numa pergunta sobre Express, citou `register` com `prefix` do Fastify sem ter buscado nada. Agora só oferece a busca.
-  - **Verdade além dos trechos vistos:** disse que o `preHandler` roda logo antes do handler. A documentação confirma, mas a frase não apareceu nos trechos conferidos. Agora a afirmação vem com citação.
-  - **Rigor demais do juiz, duas vezes:** a versão do índice, que o agente conhece pelo prompt, e o resultado de um exemplo com `registry.get`, que a execução confirma.
-- Restaram três acusações, em duas respostas. Em `zod-infer-pt`, "você não precisa manter um tipo separado" é mais forte que o "can reduce the need" da fonte. Em `absent-zod-api`, o agente explicou a categoria "Zod to X" só pelo nome e completou com `https://zod.dev` um link que a fonte traz relativo. Depois disso o prompt ganhou regras para os três casos, e a calibração passou de cinco para oito casos. Em 25/12/2026 só esses dois casos rodaram de novo, uma vez: `absent-zod-api` ficou sem acusação, `zod-infer-pt` repetiu a sua, e o juiz acertou os oito casos. A regra sobre grau de certeza, portanto, não bastou ali. As outras 24 perguntas não foram refeitas com as regras novas.
-- Gasto da segunda execução: 460 mil tokens de entrada e 29 mil de saída, em menos de dois minutos. `ANSWERS_MAX_INPUT_TOKENS` põe o teto.
-
-## Teste com o modelo real
-
-Em 19/11/2026 os dois serviços rodaram com `claude-opus-5-5` (Anthropic) em nove perguntas feitas à mão. Não é uma avaliação: é a conferência de que cada caminho funciona com um modelo de verdade.
-
-| Caso | O que aconteceu | Chamadas ao modelo | Tempo |
-| --- | --- | --- | --- |
-| Pergunta de documentação, em português | reescrita em três consultas em inglês; resposta com código e quatro citações | 4 | 12 s |
-| Segundo turno na mesma conversa | histórico aceito pela API; a numeração das fontes continuou | 4 | 14 s |
-| Versão e downloads de um pacote | uma chamada ao npm, resposta citada | 2 | 4 s |
-| Pergunta fora do escopo | aviso curto, sem consultar nada | 1 | 2,5 s |
-| Função que a documentação não tem | "não encontrei", mais a alternativa que a documentação dá, citada | 4 | 11 s |
-| Assunto ausente da documentação | o RAG tentou duas vezes e devolveu "sem contexto"; o agente buscou de novo e respondeu só o que achou | 9 | 20 s |
-
-O workflow de RAG sozinho levou de 4 a 8 segundos por execução, quase tudo nas duas chamadas ao modelo: a busca em si ficou abaixo de 250 ms. No streaming, o primeiro token chegou em 1,9 s. Uma resposta de documentação gastou de 9 a 17 mil tokens de entrada.
-
-O teste também achou um defeito: o guardrail retinha a recusa correta de uma pergunta fora do escopo, porque ela passava de 400 caracteres e não tinha citação. O prompt agora pede esse aviso em uma ou duas frases, e a mensagem de retenção diz o motivo certo.
+- `eval --workflow` grava só no MLflow. `answers` e `redteam` gravam em `results/`, que fica fora do git porque traz o texto das respostas.
+- O juiz é o mesmo modelo que responde, então pode errar junto com ele. `ANSWERS_MAX_INPUT_TOKENS` põe o teto de gasto.
+- As mudanças de 31/12/2026 no guardrail e nas citações não foram medidas com modelo real.
 
 ## Segurança, governança, custo e latência
 
@@ -264,7 +238,7 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 - Conteúdo recuperado e resultado de API entram no prompt delimitados e marcados como dado de terceiros, e os dois prompts mandam não seguir instrução que venha dali.
 - Argumentos de tool vêm do modelo e são validados antes de virar URL (nome de pacote, `dono/repositório`). Os hosts das tools são fixos.
 - A URL da API da Anthropic é sempre explícita: uma `ANTHROPIC_BASE_URL` solta no ambiente não desvia a chave.
-- O serviço de conhecimento aceita um token entre serviços (`KNOWLEDGE_API_TOKEN`). A API pública tem limite de taxa, limite de tamanho e validação de entrada, e não devolve detalhe de erro interno. O servidor MCP segue a mesma regra: erro inesperado chega ao cliente como `unexpected error`, e o detalhe vai para o stderr.
+- O serviço de conhecimento aceita um token entre serviços (`KNOWLEDGE_API_TOKEN`). A API pública tem limite de taxa, limite de tamanho e validação de entrada; o serviço de conhecimento recusa corpo acima de 64 KB, e não devolve detalhe de erro interno. O servidor MCP segue a mesma regra: erro inesperado chega ao cliente como `unexpected error`, e o detalhe vai para o stderr.
 - Fora do escopo: autenticação de usuário final e autorização por documento. O índice é público por definição.
 
 **Governança**
@@ -277,19 +251,20 @@ O teste também achou um defeito: o guardrail retinha a recusa correta de uma pe
 - `LLM_FAST_MODEL` separa o modelo das etapas curtas do RAG do modelo do agente, e `LLM_EFFORT` vem em `low` para elas.
 - Cada resposta devolve os tokens gastos, somando os do RAG, e o custo em dólar se os preços estiverem configurados.
 - Reingestão só vetoriza documento que mudou (hash do conteúdo).
-- Se o cliente desconecta no meio do streaming, o grafo é interrompido.
+- Se a pessoa para ou fecha a página, o grafo é interrompido e o cancelamento chega às chamadas em curso, inclusive as do serviço de conhecimento.
 
 **Latência**
-- Tempo limite em toda chamada externa, com erro tipado.
+- Tempo limite em toda chamada externa, com erro tipado. `LLM_TIMEOUT_MS` vale para cada chamada ao modelo, nos três provedores.
+- Prazo por pergunta: `AGENT_TURN_TIMEOUT_MS` (120 s) no agente e `KNOWLEDGE_REQUEST_TIMEOUT_MS` (40 s) numa busca do serviço de conhecimento. No fim dele a pessoa recebe um aviso, e a chamada em curso é cancelada, com a conexão ao provedor fechada. A vetorização da pergunta roda na CPU e não se interrompe no meio.
 - As tools pedidas na mesma rodada executam em paralelo.
 - O modelo de embedding é carregado na subida, e a vetorização da pergunta tem cache.
-- Depois de cada carga a ingestão roda `ANALYZE`: sem isso a busca textual caía num plano ruim até o autovacuum passar (mediana de 90 ms, contra menos de 20 ms depois).
+- Depois de cada carga a ingestão roda `ANALYZE`: sem isso a busca textual caía num plano ruim até o autovacuum passar.
 
 ## Testes
 
 ```bash
-cd knowledge && uv run pytest            # 68 testes, com Postgres embutido
-cd agent && pnpm check                   # tipos, lint e 165 testes
+cd knowledge && uv run pytest            # com Postgres embutido
+cd agent && pnpm check                   # tipos, lint e testes
 cd agent && pnpm test:live               # ponta a ponta, com o serviço Python no ar
 ```
 
@@ -316,7 +291,7 @@ Os testes ficam em [`agent/test/chat-a11y.test.ts`](agent/test/chat-a11y.test.ts
 
 ## Limites e o que falta verificar
 
-- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. A recuperação do RAG tem avaliação automática; a resposta final também, com um juiz do mesmo modelo e uma execução de cada lado da correção. OpenAI e Google têm só a fábrica, nunca chamada.
+- **Modelo real**: só a Anthropic foi exercitada, com `claude-opus-5-5`. As avaliações com ele existem, mas [não têm relatório guardado](#avaliações-com-modelo-pago-não-reproduzidas). OpenAI e Google têm só a fábrica, nunca chamada.
 - **Docker**: o CI constrói as duas imagens, sobe o `docker-compose.yml` com Postgres, indexa uma documentação de exemplo e confere a API e o MCP (`scripts/smoke-compose.mjs`). Isso roda em modo offline. Em 23/12/2026 o compose também rodou no WSL com `claude-opus-5-5` e a documentação completa: respondeu com citações, consultou o npm e disse que não encontrou o que não está no índice. Nunca foi publicado num servidor. A porta sai só em `127.0.0.1`, porque a API não tem login; `AGENT_BIND` muda isso. Depois da primeira ingestão, reinicie o agente: o prompt lê a lista de documentações só na subida.
 - **Databricks**: o MLflow roda local. Apontar `MLFLOW_TRACKING_URI` para um workspace não foi testado. Registro e serving de modelo não foram feitos.
 - **Memória de conversa**: fica em memória do processo, com descarte da menos usada. Com mais de uma réplica, precisa de um checkpointer em Postgres.

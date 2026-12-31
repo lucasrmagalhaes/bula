@@ -7,7 +7,12 @@ describe("configuração", () => {
     expect(config.llm).toMatchObject({ provider: "offline", model: "", maxRetries: 2 });
     expect(config.knowledge.url).toBe("http://127.0.0.1:8100");
     expect(config.server.port).toBe(8200);
-    expect(config.agent).toEqual({ maxSteps: 6, maxTurns: 20, maxMessageChars: 2_000 });
+    expect(config.agent).toEqual({
+      maxSteps: 6,
+      maxTurns: 20,
+      maxMessageChars: 2_000,
+      turnTimeoutMs: 120_000,
+    });
   });
 
   it("trata valor em branco do .env como ausente", () => {

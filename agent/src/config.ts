@@ -49,6 +49,7 @@ const Env = z.object({
   AGENT_PORT: int(8200, 1, 65_535),
   AGENT_MAX_STEPS: int(6, 1, 20),
   AGENT_MAX_TURNS: int(20, 1, 200),
+  AGENT_TURN_TIMEOUT_MS: int(120_000, 1_000, 900_000),
   AGENT_MAX_MESSAGE_CHARS: int(2_000, 50, 20_000),
   RATE_LIMIT_PER_MINUTE: int(30, 1, 10_000),
   TOOL_TIMEOUT_MS: int(10_000, 500, 120_000),
@@ -80,7 +81,7 @@ export interface Config {
   };
   knowledge: { url: string; token?: string; timeoutMs: number };
   server: { host: string; port: number; rateLimitPerMinute: number; logLevel: string };
-  agent: { maxSteps: number; maxTurns: number; maxMessageChars: number };
+  agent: { maxSteps: number; maxTurns: number; maxMessageChars: number; turnTimeoutMs: number };
   tools: { timeoutMs: number; githubToken?: string };
 }
 
@@ -150,6 +151,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       maxSteps: env.AGENT_MAX_STEPS,
       maxTurns: env.AGENT_MAX_TURNS,
       maxMessageChars: env.AGENT_MAX_MESSAGE_CHARS,
+      turnTimeoutMs: env.AGENT_TURN_TIMEOUT_MS,
     },
     tools: { timeoutMs: env.TOOL_TIMEOUT_MS, githubToken: env.GITHUB_TOKEN },
   };

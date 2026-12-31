@@ -30,20 +30,20 @@ export function npmPackageTool(http: HttpOptions): AgentTool<typeof schema> {
       "description and downloads in the last week. Use it for current facts about a " +
       "package; the documentation index does not carry current versions.",
     schema,
-    async run({ name }) {
+    async run({ name }, { signal }) {
       const normalized = name.trim().toLowerCase();
       if (!PACKAGE_NAME.test(normalized) || normalized.length > 214) {
         return { items: [], note: `"${name}" is not a valid npm package name.` };
       }
       const path = normalized.replace("/", "%2F");
-      const latest = await getJson(`https://registry.npmjs.org/${path}/latest`, Latest, http);
+      const latest = await getJson(`https://registry.npmjs.org/${path}/latest`, Latest, { ...http, signal });
       if (!latest) return { items: [], note: `No package named "${normalized}" on npm.` };
 
       // Os downloads são um complemento: se essa chamada falhar, a versão ainda responde.
       const downloads = await getJson(
         `https://api.npmjs.org/downloads/point/last-week/${normalized}`,
         Downloads,
-        http,
+        { ...http, signal },
       ).catch((error: unknown) => {
         if (error instanceof ToolError) return null;
         throw error;

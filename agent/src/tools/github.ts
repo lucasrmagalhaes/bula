@@ -33,7 +33,7 @@ export function githubReleaseTool(
       "Returns the latest published release of a GitHub repository: tag, date and the " +
       "beginning of the release notes. Use it to answer what changed in the newest version.",
     schema,
-    async run({ repository }) {
+    async run({ repository }, { signal }) {
       const repo = repository.trim();
       if (!REPOSITORY.test(repo)) {
         return { items: [], note: `"${repository}" is not in the "owner/name" format.` };
@@ -41,7 +41,7 @@ export function githubReleaseTool(
       const release = await getJson(
         `https://api.github.com/repos/${repo}/releases/latest`,
         Release,
-        { ...http, headers },
+        { ...http, headers, signal },
       );
       if (!release) {
         return { items: [], note: `No published release found for ${repo}.` };

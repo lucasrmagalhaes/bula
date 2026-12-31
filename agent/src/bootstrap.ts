@@ -87,6 +87,7 @@ export async function createRuntime(
     systemPrompt: buildSystemPrompt(indexed),
     maxSteps: config.agent.maxSteps,
     maxTurns: config.agent.maxTurns,
+    turnTimeoutMs: config.agent.turnTimeoutMs,
     price: config.llm.price,
     onToolFailure: (tool, error, requestId) => {
       logger.warn(

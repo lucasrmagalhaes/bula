@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
 import logging
 import time
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from bula_knowledge import __version__
+from bula_knowledge.budget import Budget, RunCancelledError, RunTimeoutError, use_budget
 from bula_knowledge.config import Settings, get_settings
 from bula_knowledge.db import Database
 from bula_knowledge.embeddings import Embedder, FastEmbedEmbedder
@@ -62,6 +66,32 @@ def build_deps(settings: Settings) -> Deps:
     return Deps(settings, db, embedder, searcher, workflow)
 
 
+class BodyLimit:
+    """Recusa corpo acima do limite sem guardá-lo inteiro: o FastAPI lê tudo antes de conferir
+    o token e o tamanho da pergunta."""
+
+    def __init__(self, app: ASGIApp, max_bytes: Callable[[], int]) -> None:
+        self._app = app
+        self._max_bytes = max_bytes
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        limit = self._max_bytes()
+        read = 0
+
+        async def limited() -> Message:
+            nonlocal read
+            message = await receive()
+            read += len(message.get("body", b""))
+            if read > limit:
+                raise HTTPException(status_code=413, detail=f"corpo acima de {limit} bytes")
+            return message
+
+        await self._app(scope, limited, send)
+
+
 def create_app(deps: Deps | None = None) -> FastAPI:
     """Com `deps`, a aplicação usa as dependências recebidas (testes). Sem, monta as reais."""
 
@@ -77,6 +107,8 @@ def create_app(deps: Deps | None = None) -> FastAPI:
             app.state.deps.db.close()
 
     app = FastAPI(title="Bula Knowledge", version=__version__, lifespan=lifespan)
+
+    app.add_middleware(BodyLimit, max_bytes=lambda: app.state.deps.settings.max_body_bytes)
 
     @app.middleware("http")
     async def request_context(
@@ -130,21 +162,36 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         )
 
     @app.post("/v1/search", response_model=SearchResponse, dependencies=[Depends(authorize)])
-    def search(body: SearchRequest, deps: Deps = Depends(get_deps)) -> SearchResponse:
+    async def search(
+        body: SearchRequest, request: Request, deps: Deps = Depends(get_deps)
+    ) -> SearchResponse:
         _check_length(body.query, deps.settings.max_question_chars)
-        chunks, took_ms = deps.searcher.search(
-            body.query, k=body.k or deps.settings.search_k, mode=body.mode, sources=body.sources
+        chunks, took_ms = await run_within(
+            request,
+            deps.settings.knowledge_request_timeout_ms,
+            lambda: deps.searcher.search(
+                body.query,
+                k=body.k or deps.settings.search_k,
+                mode=body.mode,
+                sources=body.sources,
+            ),
         )
         return SearchResponse(
             chunks=chunks, mode=body.mode, embedding_model=deps.embedder.name, took_ms=took_ms
         )
 
     @app.post("/v1/context", response_model=ContextResponse, dependencies=[Depends(authorize)])
-    def context(
+    async def context(
         body: ContextRequest, request: Request, deps: Deps = Depends(get_deps)
     ) -> ContextResponse:
         _check_length(body.question, deps.settings.max_question_chars)
-        result = deps.workflow.run(body.question, body.sources, request_id=request.state.request_id)
+        result = await run_within(
+            request,
+            deps.settings.knowledge_request_timeout_ms,
+            lambda: deps.workflow.run(
+                body.question, body.sources, request_id=request.state.request_id
+            ),
+        )
         log.info(
             "rag_context",
             extra={
@@ -165,6 +212,34 @@ def create_app(deps: Deps | None = None) -> FastAPI:
         return SourcesResponse(embedding_model=deps.embedder.name, sources=list_sources(deps.db))
 
     return app
+
+
+async def run_within[T](request: Request, timeout_ms: int, work: Callable[[], T]) -> T:
+    """Roda `work` numa thread, com prazo, e cancela o que estiver em curso se o cliente sair."""
+    budget = Budget(timeout_ms / 1000)
+
+    def limited() -> T:
+        with use_budget(budget):
+            return work()
+
+    async def watch() -> None:
+        # O corpo já foi lido: a próxima mensagem do servidor é a desconexão.
+        while (await request.receive())["type"] != "http.disconnect":
+            pass
+        budget.cancel()
+
+    watcher = asyncio.create_task(watch())
+    try:
+        return await run_in_threadpool(limited)
+    except RunTimeoutError as exc:
+        raise HTTPException(status_code=504, detail=str(exc)) from None
+    except RunCancelledError:
+        log.info("cliente desconectou; busca cancelada")
+        raise HTTPException(status_code=499, detail="pedido cancelado") from None
+    finally:
+        watcher.cancel()
+        with suppress(asyncio.CancelledError):
+            await watcher
 
 
 def list_sources(db: Database) -> list[SourceInfo]:

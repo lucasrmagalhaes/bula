@@ -53,4 +53,17 @@ describe("modo offline", () => {
       "Não encontrei nada sobre isso nas fontes consultadas.",
     );
   });
+
+  it("o código de um trecho não engole a citação do seguinte", () => {
+    const body = "Assim:\n\n```js\nconst a = lista[2];\n```";
+    const tool = new ToolMessage({
+      tool_call_id: "1",
+      content: `<result tool="search_docs">\n[1] A\nURL: https://e.test/a\n${body}\n\n[2] B\nURL: https://e.test/b\nFim.\n</result>`,
+    });
+    const text = respond([new HumanMessage("hooks?"), tool]).text;
+    expect(text).not.toContain("```");
+    // O `[2]` do código não pode passar por citação.
+    expect(text.match(/\[\d+\]/g)).toEqual(["[1]", "[2]"]);
+    expect(text).toContain("const a = lista[ 2 ];");
+  });
 });

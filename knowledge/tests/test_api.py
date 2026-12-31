@@ -80,3 +80,14 @@ def test_token_is_required_when_configured(
         assert client.post("/v1/search", json={"query": "x"}, headers=right).status_code == 200
         # A sonda de saúde fica aberta para o orquestrador.
         assert client.get("/health").status_code == 200
+
+
+def test_body_above_the_limit_is_refused_before_being_parsed(client: TestClient) -> None:
+    big = b'{"query": "retry", "sobra": "' + b"x" * 200_000 + b'"}'
+    headers = {"content-type": "application/json"}
+    assert client.post("/v1/search", content=big, headers=headers).status_code == 413
+    # Sem content-length (chunked), o limite vale do mesmo jeito.
+    pieces = (big[i : i + 10_000] for i in range(0, len(big), 10_000))
+    response = client.post("/v1/search", content=pieces, headers=headers)
+    assert response.status_code == 413
+    assert "x-request-id" in response.headers

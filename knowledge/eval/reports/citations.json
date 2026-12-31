@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-31T19:11:26+00:00",
+  "commits": {
+    "fastify/fastify": "0c7413a8332a7892e12dcc351c27a190fefc0053",
+    "colinhacks/zod": "b500a2ee95134f81d74da7911d7378dd2853d042"
+  },
+  "documents": 59,
+  "chunks": 1181,
+  "by_kind": {
+    "âncora": 828,
+    "topo do arquivo": 24,
+    "linha": 329
+  },
+  "problems": []
+}

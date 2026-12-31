@@ -28,12 +28,17 @@ export function searchDocsTool(knowledge: KnowledgeApi): AgentTool<typeof schema
     async run({ question }, context) {
       let result;
       try {
-        result = await knowledge.context(question, { requestId: context.requestId });
+        result = await knowledge.context(question, {
+          requestId: context.requestId,
+          signal: context.signal,
+        });
       } catch (error) {
         if (error instanceof KnowledgeError) {
           throw new ToolError(
             error.kind === "timeout" ? "timeout" : "unavailable",
-            "a busca na documentação está indisponível",
+            error.kind === "timeout"
+              ? "a busca na documentação demorou demais e foi interrompida"
+              : "a busca na documentação está indisponível",
           );
         }
         throw error;

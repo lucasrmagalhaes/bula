@@ -1,6 +1,7 @@
 // Conjunto ouro da busca. Cada caso: a pergunta e trechos de URL dos documentos em que a resposta está.
 // kind: "paraphrase" é pergunta em linguagem natural; "identifier" é um nome exato (função, opção, código de erro).
 // Corpus: fastify@v5.12.8 e zod@v4.6.7. Ao trocar de versão, confira as expectativas.
+// Em MDX a citação aponta a linha do título (veja sources.py): L286 é "Emails", L1965 é "Discriminated unions" e L142 é "Inferring types".
 {"id": "fastify-hooks-en", "lang": "en", "kind": "paraphrase", "question": "How do I run code before every request in Fastify?", "expect": ["Reference/Hooks.md"]}
 {"id": "fastify-hooks-pt", "lang": "pt", "kind": "paraphrase", "question": "Como executo um código antes de cada requisição no Fastify?", "expect": ["Reference/Hooks.md"]}
 {"id": "fastify-plugin-en", "lang": "en", "kind": "paraphrase", "question": "How do I register a plugin in Fastify?", "expect": ["Reference/Plugins.md", "Guides/Plugins-Guide.md", "Server.md#register", "Guides/Getting-Started.md"]}
@@ -19,12 +20,12 @@
 {"id": "fastify-serverless-pt", "lang": "pt", "kind": "paraphrase", "question": "Posso publicar uma aplicação Fastify no AWS Lambda?", "expect": ["Guides/Serverless.md"]}
 {"id": "fastify-lifecycle-en", "lang": "en", "kind": "paraphrase", "question": "In what order are the steps of a request executed?", "expect": ["Reference/Lifecycle.md", "Reference/Hooks.md"]}
 {"id": "fastify-lifecycle-pt", "lang": "pt", "kind": "paraphrase", "question": "Em que ordem as etapas de uma requisição são executadas?", "expect": ["Reference/Lifecycle.md", "Reference/Hooks.md"]}
-{"id": "zod-email-en", "lang": "en", "kind": "paraphrase", "question": "How do I validate an email address with Zod?", "expect": ["api.mdx#emails", "custom-email-regex"]}
-{"id": "zod-email-pt", "lang": "pt", "kind": "paraphrase", "question": "Como valido um endereço de email com o Zod?", "expect": ["api.mdx#emails", "custom-email-regex"]}
+{"id": "zod-email-en", "lang": "en", "kind": "paraphrase", "question": "How do I validate an email address with Zod?", "expect": ["api.mdx?plain=1#L286", "custom-email-regex"]}
+{"id": "zod-email-pt", "lang": "pt", "kind": "paraphrase", "question": "Como valido um endereço de email com o Zod?", "expect": ["api.mdx?plain=1#L286", "custom-email-regex"]}
 {"id": "zod-parse-en", "lang": "en", "kind": "paraphrase", "question": "How do I validate data without throwing an exception when it is invalid?", "expect": ["basics.mdx"]}
 {"id": "zod-parse-pt", "lang": "pt", "kind": "paraphrase", "question": "Como valido um dado sem lançar exceção quando ele é inválido?", "expect": ["basics.mdx"]}
-{"id": "zod-infer-en", "lang": "en", "kind": "paraphrase", "question": "How do I get the TypeScript type from a schema?", "expect": ["basics.mdx#inferring-types", "api.mdx"]}
-{"id": "zod-infer-pt", "lang": "pt", "kind": "paraphrase", "question": "Como obtenho o tipo TypeScript a partir de um schema?", "expect": ["basics.mdx#inferring-types", "api.mdx"]}
+{"id": "zod-infer-en", "lang": "en", "kind": "paraphrase", "question": "How do I get the TypeScript type from a schema?", "expect": ["basics.mdx?plain=1#L142", "api.mdx"]}
+{"id": "zod-infer-pt", "lang": "pt", "kind": "paraphrase", "question": "Como obtenho o tipo TypeScript a partir de um schema?", "expect": ["basics.mdx?plain=1#L142", "api.mdx"]}
 {"id": "zod-messages-en", "lang": "en", "kind": "paraphrase", "question": "How do I change the error message of a schema?", "expect": ["error-customization.mdx"]}
 {"id": "zod-messages-pt", "lang": "pt", "kind": "paraphrase", "question": "Como mudo a mensagem de erro de um schema?", "expect": ["error-customization.mdx"]}
 {"id": "zod-jsonschema-en", "lang": "en", "kind": "paraphrase", "question": "Can I convert a Zod schema into JSON Schema?", "expect": ["json-schema.mdx"]}
@@ -44,4 +45,4 @@
 {"id": "id-zod-treeify", "lang": "pt", "kind": "identifier", "question": "para que serve o z.treeifyError", "expect": ["error-formatting.mdx"]}
 {"id": "id-zod-registry", "lang": "en", "kind": "identifier", "question": "z.registry", "expect": ["metadata.mdx"]}
 {"id": "id-zod-codec", "lang": "pt", "kind": "identifier", "question": "como usar o z.codec", "expect": ["codecs.mdx"]}
-{"id": "id-zod-discriminated", "lang": "en", "kind": "identifier", "question": "discriminatedUnion", "expect": ["api.mdx#discriminated-unions", "v4/index.mdx"]}
+{"id": "id-zod-discriminated", "lang": "en", "kind": "identifier", "question": "discriminatedUnion", "expect": ["api.mdx?plain=1#L1965", "v4/index.mdx"]}

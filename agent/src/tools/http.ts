@@ -1,10 +1,12 @@
 import type { z } from "zod";
+import { anySignal } from "../abort.js";
 import { ToolError } from "./types.js";
 
 export interface HttpOptions {
   timeoutMs: number;
   headers?: Record<string, string>;
   fetch?: typeof fetch;
+  signal?: AbortSignal;
 }
 
 /**
@@ -22,7 +24,7 @@ export async function getJson<S extends z.ZodType>(
   try {
     response = await fetchImpl(url, {
       headers: { accept: "application/json", "user-agent": "bula-agent", ...options.headers },
-      signal: AbortSignal.timeout(options.timeoutMs),
+      signal: anySignal(options.signal, AbortSignal.timeout(options.timeoutMs)),
     });
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {

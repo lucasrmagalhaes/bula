@@ -71,4 +71,39 @@ describe("guardrail de saída", () => {
     });
     expect(judge({ ...base, sources: [], toolCalls: 0, text: "  " }).outcome).toBe("blocked");
   });
+
+  it("índice de vetor em código não é citação: não libera resposta sem fonte", () => {
+    for (const text of ["Use `lista[1]` e pronto.", "Assim:\n\n```ts\nconst a = lista[1];\n```"]) {
+      expect(judge({ ...base, text }).outcome).toBe("blocked");
+    }
+  });
+
+  it("não mexe no código da resposta", () => {
+    const code = "```sh\ndocker build -t app .\ncp -r ./a ./b ; echo ${v[0]} ${v[9]}\n```";
+    const verdict = judge({ ...base, text: `Rode \`x[0] ? a : b\` [1] [9]:\n\n${code}\n[1]` });
+    expect(verdict.answer).toBe(`Rode \`x[0] ? a : b\` [1]:\n\n${code}\n[1]`);
+    expect(verdict.citations.map((citation) => citation.n)).toEqual([1]);
+  });
+
+  it("não mexe na pontuação do texto que não perdeu citação", () => {
+    const text = "Espalhe com ...args e veja .env na raiz [1].";
+    expect(judge({ ...base, text }).answer).toBe(text);
+  });
+
+  it("fonte só em comentário de código: retém e diz isso", () => {
+    const text = "Assim:\n\n```js\napp.addHook('onRequest', fn); // roda antes [1]\n```";
+    expect(judge({ ...base, text })).toEqual({
+      outcome: "blocked",
+      answer: MESSAGES.blocked_in_code,
+      citations: [],
+    });
+    // Índice de vetor não é fonte escrita no lugar errado.
+    const index = judge({ ...base, text: "```js\nconst a = lista[1];\n```" });
+    expect(index.answer).toBe(MESSAGES.blocked);
+  });
+
+  it("fonte já numerada num turno anterior conta como encontrada", () => {
+    const verdict = judge({ ...base, turnSourceStart: 2, consulted: 1, text: "Sem citar." });
+    expect(verdict).toMatchObject({ outcome: "blocked", answer: MESSAGES.blocked });
+  });
 });

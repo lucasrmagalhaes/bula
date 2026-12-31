@@ -26,7 +26,7 @@ import {
   type BaseCheckpointSaver,
 } from "@langchain/langgraph";
 import { fenceResult, neutralizeFence } from "../tools/fence.js";
-import { ToolError, type AgentTool, type SearchTrace, type SourceItem } from "../tools/types.js";
+import { ToolError, type AgentTool, type SearchTrace, type SourceItem, type ToolContext } from "../tools/types.js";
 import { fixed, judge, type Source, type Verdict } from "./guardrails.js";
 
 export interface Usage {
@@ -49,6 +49,8 @@ export interface TurnState {
   toolCalls: number;
   toolErrors: number;
   sourceStart: number;
+  /** Números das fontes que as consultas do turno devolveram, novas ou não. */
+  consulted: number[];
   usage: Usage;
 }
 
@@ -58,6 +60,7 @@ const emptyTurn = (): TurnState => ({
   toolCalls: 0,
   toolErrors: 0,
   sourceStart: 0,
+  consulted: [],
   usage: { inputTokens: 0, outputTokens: 0, llmCalls: 0 },
 });
 
@@ -121,16 +124,18 @@ export function buildAgentGraph(deps: GraphDeps) {
     };
   };
 
-  const tools = async (state: State): Promise<Update> => {
+  const tools = async (state: State, config: RunnableConfig): Promise<Update> => {
     const calls = pendingToolCalls(state);
     // As tools são leituras independentes: rodam em paralelo e são numeradas na ordem pedida.
+    const context = { requestId: state.turn.requestId, signal: config.signal };
     const outcomes = await Promise.all(
-      calls.map((call) => runTool(toolsByName.get(call.name), call, state.turn.requestId)),
+      calls.map((call) => runTool(toolsByName.get(call.name), call, context)),
     );
 
     const numbered = new Map(state.sources.map((source) => [source.key, source.n]));
     const added: Source[] = [];
     let usage = state.turn.usage;
+    const consulted = new Set(state.turn.consulted);
     let errors = 0;
     const searches: SearchStep[] = [];
     const messages = calls.map((call, index) => {
@@ -163,6 +168,7 @@ export function buildAgentGraph(deps: GraphDeps) {
           numbered.set(key, n);
           added.push({ n, kind: item.kind, title: item.title, url: item.url, key });
         }
+        consulted.add(n);
         return `[${n}] ${neutralizeFence(item.title)}\nURL: ${item.url}\n${neutralizeFence(item.body)}`;
       });
       return toolMessage(call, fenceResult(call.name, blocks), "success");
@@ -176,6 +182,7 @@ export function buildAgentGraph(deps: GraphDeps) {
         ...state.turn,
         toolCalls: state.turn.toolCalls + calls.length,
         toolErrors: state.turn.toolErrors + errors,
+        consulted: [...consulted],
         usage,
       },
     };
@@ -189,6 +196,7 @@ export function buildAgentGraph(deps: GraphDeps) {
         text: last?.text ?? "",
         sources: state.sources,
         turnSourceStart: state.turn.sourceStart,
+        consulted: state.turn.consulted.length,
         toolCalls: state.turn.toolCalls,
         toolErrors: state.turn.toolErrors,
       }),
@@ -237,7 +245,7 @@ type ToolOutcome =
 async function runTool(
   tool: AgentTool | undefined,
   call: ToolCall,
-  requestId: string,
+  context: ToolContext,
 ): Promise<ToolOutcome> {
   if (!tool) return { error: `unknown tool "${call.name}"` };
   const args = tool.schema.safeParse(call.args);
@@ -246,8 +254,10 @@ async function runTool(
     return { error: `invalid arguments (${issues})` };
   }
   try {
-    return await tool.run(args.data, { requestId });
+    return await tool.run(args.data, context);
   } catch (error) {
+    // Pergunta interrompida não é falha da tool: o grafo para aqui.
+    if (context.signal?.aborted) throw error;
     // Erro esperado tem mensagem escrita para o modelo. O inesperado não vaza detalhe.
     if (error instanceof ToolError) return { error: error.message, cause: error };
     return { error: "unexpected error", cause: error };

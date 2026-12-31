@@ -67,7 +67,7 @@ export function createMcpServer(
         // Todas as tools são leituras (tools/index.ts); npm e GitHub saem para a internet.
         annotations: { readOnlyHint: true, openWorldHint: true },
       },
-      (args) => callTool(tool, args, logger),
+      (args, { signal }) => callTool(tool, args, logger, signal),
     );
   }
   return server;
@@ -80,12 +80,17 @@ export function createMcpServer(
  * inesperado vai só como "unexpected error". Deixar o erro subir faria o SDK devolver a
  * mensagem crua ao cliente.
  */
-async function callTool(tool: AgentTool, args: unknown, logger: Logger): Promise<CallToolResult> {
+async function callTool(
+  tool: AgentTool,
+  args: unknown,
+  logger: Logger,
+  signal: AbortSignal,
+): Promise<CallToolResult> {
   const requestId = randomUUID();
   const started = Date.now();
   let result: ToolResult;
   try {
-    result = await tool.run(args, { requestId });
+    result = await tool.run(args, { requestId, signal });
   } catch (error) {
     logger.warn(
       { tool: tool.name, requestId, error: error instanceof Error ? error.message : String(error) },

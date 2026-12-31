@@ -106,6 +106,7 @@
         font-size: 1rem;
         font-weight: 600;
         margin: 0 0 8px;
+        overflow-wrap: anywhere;
       }
       .steps {
         color: var(--muted);
@@ -518,6 +519,27 @@
         }
       }
 
+      function sourceItem(source, prefix) {
+        const item = element("li");
+        item.append(prefix);
+        // Só link http(s): a URL vem de terceiros.
+        if (/^https?:\/\//.test(source.url)) {
+          const link = element("a", "", source.title);
+          external(link, source.url);
+          item.append(link);
+        } else {
+          item.append(source.title);
+        }
+        return item;
+      }
+
+      // Devolve a pergunta para tentar de novo, sem apagar o que já foi digitado depois.
+      function giveBack(message) {
+        if (input.value) return;
+        input.value = message;
+        fitInput();
+      }
+
       function renderDone(turn, result) {
         turn.steps.remove();
         renderAnswer(turn.answer, result.answer, result.citations);
@@ -525,21 +547,18 @@
         if (!["answered", "direct"].includes(result.outcome)) turn.answer.classList.add("held");
         if (result.citations.length) {
           const list = element("ul", "sources");
-          for (const citation of result.citations) {
-            const item = element("li");
-            item.append(`[${citation.n}] `);
-            // Só link http(s): a URL vem de terceiros.
-            if (/^https?:\/\//.test(citation.url)) {
-              const link = element("a", "", citation.title);
-              external(link, citation.url);
-              item.append(link);
-            } else {
-              item.append(citation.title);
-            }
-            list.append(item);
-          }
+          for (const citation of result.citations) list.append(sourceItem(citation, `[${citation.n}] `));
           turn.root.append(list);
         }
+        if (result.consulted?.length) {
+          const box = element("div", "consulted");
+          const list = element("ul", "sources");
+          // Sem o número: ele faria a lista parecer a citação da resposta.
+          for (const source of result.consulted) list.append(sourceItem(source, ""));
+          box.append(element("p", "meta", "Fontes consultadas, que a resposta não citou:"), list);
+          turn.root.append(box);
+        }
+        if (result.outcome === "blocked") giveBack(turn.message);
         if (turn.searches.length) turn.root.append(renderTrace(turn.searches));
         announce(`Resposta pronta: ${OUTCOMES[result.outcome] ?? result.outcome}.`);
         const usage = result.usage;
@@ -588,6 +607,7 @@
         root.setAttribute("aria-busy", "true");
         const turn = {
           root,
+          message,
           steps: element("p", "steps", "enviando…"),
           answer: element("div", "answer draft"),
           text: "",
@@ -606,8 +626,12 @@
             root.append(element("p", "meta", note));
             announce("Resposta interrompida.");
           } else {
-            root.append(element("p", "answer held", `Não foi possível responder: ${error.message}`));
-            announce(`Não foi possível responder: ${error.message}`);
+            // O fetch e a leitura avisam queda de rede com TypeError e texto em inglês.
+            const reason = error.name === "TypeError" ? "sem conexão com o serviço" : error.message;
+            if (turn.text) root.append(element("p", "meta", "texto parcial, sem conferência das fontes"));
+            root.append(element("p", "answer held", `Não foi possível responder: ${reason}`));
+            announce(`Não foi possível responder: ${reason}`);
+            giveBack(message);
           }
         } finally {
           root.removeAttribute("aria-busy");
@@ -615,6 +639,9 @@
       }
 
       async function receive(turn, message, signal) {
+        // O id nasce aqui: quem para antes do primeiro byte da resposta segue na mesma conversa.
+        // Fora de HTTPS e da própria máquina não há randomUUID, e vale o id que o servidor manda.
+        threadId ??= crypto.randomUUID?.();
         const response = await fetch("/v1/chat/stream", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -649,11 +676,19 @@
               renderDraft(turn.answer, turn.text);
             } else if (event === "done") {
               renderDone(turn, data);
+              return;
             } else if (event === "error") {
               throw new Error(data.message);
             }
           }
         }
+        throw new Error("a resposta foi cortada antes do fim");
+      }
+
+      // O campo cresce com o texto até o max-height; depois disso, rola.
+      function fitInput() {
+        input.style.height = "auto";
+        input.style.height = `${input.scrollHeight + 2}px`;
       }
 
       async function submit(message) {
@@ -666,6 +701,7 @@
         stop.hidden = restart.hidden = false;
         if (fromSend) stop.focus();
         input.value = "";
+        fitInput();
         try {
           await ask(message, controller.signal);
         } finally {
@@ -694,6 +730,7 @@
         event.preventDefault();
         submit(input.value.trim());
       });
+      input.addEventListener("input", fitInput);
       input.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();

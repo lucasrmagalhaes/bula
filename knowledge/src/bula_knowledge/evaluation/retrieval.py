@@ -8,15 +8,19 @@ que a busca híbrida ganha sobre cada perna sozinha.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import platform
 import statistics
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from importlib.metadata import version
 from pathlib import Path
 
 from bula_knowledge.rag.workflow import RagWorkflow
-from bula_knowledge.schemas import Chunk, SearchMode
+from bula_knowledge.schemas import Chunk, SearchMode, SourceInfo
 from bula_knowledge.search import Searcher
 
 
@@ -251,3 +255,24 @@ def log_to_mlflow(result: EvalResult, params: dict[str, str]) -> str:
         mlflow.log_metrics(result.metrics)
         mlflow.log_dict({"cases": [asdict(case) for case in result.cases]}, "cases.json")
         return str(run.info.run_id)
+
+
+def build_report(
+    results: list[EvalResult], params: dict[str, str], sources: list[SourceInfo], golden: Path
+) -> dict[str, object]:
+    """Relatório para versionar: o que foi medido, em cima de quê e o resultado caso a caso."""
+    return {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "golden_sha256": hashlib.sha256(golden.read_bytes()).hexdigest(),
+        "params": params,
+        "sources": [
+            source.model_dump(include={"id", "ref", "commit_sha", "documents", "chunks"})
+            for source in sources
+        ],
+        "environment": {
+            "python": platform.python_version(),
+            "machine": platform.machine(),
+            **{name: version(name) for name in ("fastembed", "onnxruntime", "pgvector")},
+        },
+        "results": [asdict(result) for result in results],
+    }

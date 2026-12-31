@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { Agent } from "../src/agent/agent.js";
-import { loadConfig, type Config } from "../src/config.js";
+import { loadConfig } from "../src/config.js";
 import { buildApp } from "../src/server/app.js";
 import { buildTools } from "../src/tools/index.js";
 import {
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 async function start(steps: Step[], env: Record<string, string> = {}): Promise<FastifyInstance> {
-  const config: Config = loadConfig({ LOG_LEVEL: "silent", ...env });
+  const config = loadConfig({ LOG_LEVEL: "silent", ...env });
   const agent = new Agent({
     model: new ScriptedChatModel(steps),
     tools: buildTools({
@@ -133,7 +133,10 @@ describe("API HTTP", () => {
     expect((await send()).statusCode).toBe(200);
     const blocked = await send();
     expect(blocked.statusCode).toBe(429);
-    expect(blocked.json()).toMatchObject({ error: "rate_limited" });
+    expect(blocked.json()).toMatchObject({
+      error: "rate_limited",
+      message: "muitas perguntas em pouco tempo; espere um minuto e tente de novo",
+    });
   });
 
   it("POST /v1/chat/stream transmite passos, tokens e o resultado em SSE", async () => {

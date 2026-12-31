@@ -15,6 +15,7 @@ pergunta e a triagem vira um corte por distância vetorial.
 from __future__ import annotations
 
 import logging
+import re
 import time
 from operator import add
 from typing import Annotated, Any, Literal, TypedDict
@@ -22,6 +23,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
+from bula_knowledge.budget import RunStoppedError, check_budget
 from bula_knowledge.config import Settings
 from bula_knowledge.llm import StructuredLlm
 from bula_knowledge.rag.prompts import GRADE_SYSTEM, REWRITE_SYSTEM
@@ -29,6 +31,17 @@ from bula_knowledge.schemas import Chunk, ContextResponse, Usage
 from bula_knowledge.search import Searcher
 
 log = logging.getLogger("bula.knowledge.rag")
+
+_FENCE_TAG = re.compile(r"<(/?)(passage)\b", re.IGNORECASE)
+
+
+def _neutralize(text: str) -> str:
+    """O texto é de terceiros: não pode abrir nem fechar a cerca `<passage>` do pedido."""
+    return _FENCE_TAG.sub(r"&lt;\1\2", text)
+
+
+def _attribute(text: str) -> str:
+    return _neutralize(text).replace('"', "&quot;")
 
 
 class SearchPlan(BaseModel):
@@ -100,6 +113,7 @@ class RagWorkflow:
     # --- nós ---------------------------------------------------------------
 
     def _rewrite(self, state: RagState) -> dict[str, Any]:
+        check_budget()
         started = time.perf_counter()
         question = state["question"]
         queries = [question]
@@ -116,6 +130,8 @@ class RagWorkflow:
                 cleaned = list(dict.fromkeys(q.strip() for q in plan.queries if q.strip()))
                 queries = cleaned[:3] or [question]
                 usage = _usage(spent)
+            except RunStoppedError:
+                raise
             except Exception:
                 # A reescrita é uma melhoria, não um requisito: sem ela, busca a pergunta crua.
                 log.warning("rewrite falhou; buscando a pergunta original", exc_info=True)
@@ -140,11 +156,13 @@ class RagWorkflow:
             for rank, chunk in enumerate(chunks, start=1):
                 scores[chunk.id] = scores.get(chunk.id, 0.0) + 1.0 / (self._settings.rrf_k + rank)
                 found.setdefault(chunk.id, chunk)
-        ordered = sorted(found.values(), key=lambda chunk: (-scores[chunk.id], chunk.id))[:limit]
+        # No empate vale a ordem em que a busca devolveu, e não o id, que muda na reindexação.
+        ordered = sorted(found.values(), key=lambda chunk: -scores[chunk.id])[:limit]
         candidates = [chunk.model_copy(update={"score": scores[chunk.id]}) for chunk in ordered]
         return {"candidates": candidates, "timings": {"retrieve": _elapsed(started)}}
 
     def _grade(self, state: RagState) -> dict[str, Any]:
+        check_budget()
         started = time.perf_counter()
         candidates = state.get("candidates", [])
         top = self._settings.search_k
@@ -154,8 +172,8 @@ class RagWorkflow:
         if self._llm is not None and candidates:
             limit = self._settings.rag_passage_chars
             passages = "\n\n".join(
-                f'<passage id="{c.id}" source="{c.source}" heading="{c.heading}">\n'
-                f"{c.content[:limit]}\n</passage>"
+                f'<passage id="{c.id}" source="{c.source}" heading="{_attribute(c.heading)}">\n'
+                f"{_neutralize(c.content[:limit])}\n</passage>"
                 for c in candidates
             )
             user = f"Question:\n{state['question']}\n\nPassages:\n{passages}"
@@ -165,6 +183,8 @@ class RagWorkflow:
                 chosen = set(grade.relevant_ids)
                 relevant = [c for c in candidates if c.id in chosen][:top]
                 usage = _usage(spent)
+            except RunStoppedError:
+                raise
             except Exception:
                 log.warning("grade falhou; devolvendo os primeiros da busca", exc_info=True)
                 degraded = True

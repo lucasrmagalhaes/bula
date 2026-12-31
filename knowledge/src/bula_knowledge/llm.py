@@ -23,6 +23,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
 
+from bula_knowledge.budget import run_async
 from bula_knowledge.config import Settings
 
 T = TypeVar("T", bound=BaseModel)
@@ -108,7 +109,8 @@ class LangChainStructuredLlm:
             runnable = self._model.with_structured_output(schema, **kwargs)
             self._runnables[schema] = runnable
 
-        result = runnable.invoke([SystemMessage(content=system), HumanMessage(content=user)])
+        messages = [SystemMessage(content=system), HumanMessage(content=user)]
+        result = run_async(runnable.ainvoke(messages))
         if not isinstance(result, dict):  # include_raw=True sempre devolve um dict
             raise LlmOutputError("resposta inesperada do adaptador")
         raw = result.get("raw")

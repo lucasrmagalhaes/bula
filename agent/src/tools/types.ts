@@ -34,6 +34,8 @@ export interface ToolResult {
 
 export interface ToolContext {
   requestId: string;
+  /** Aborta quando a pessoa sai ou o prazo da pergunta acaba. */
+  signal?: AbortSignal;
 }
 
 export interface AgentTool<S extends z.ZodType = z.ZodType> {
