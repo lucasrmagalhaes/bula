@@ -1,12 +1,15 @@
 /**
  * Prazo da pergunta e cancelamento. O provedor e o serviço de conhecimento são servidores HTTP
  * locais que recebem o pedido e não respondem: o que se confere é a conexão fechada do lado de lá.
+ *
+ * O relógio do prazo é simulado e só anda depois que o pedido chegou ao outro lado. Com prazo
+ * curto e relógio de verdade, a máquina ocupada gastava o prazo antes de haver chamada a cortar.
  */
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { HumanMessage } from "@langchain/core/messages";
 import type { FastifyInstance } from "fastify";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Agent, TurnTimeoutError } from "../src/agent/agent.js";
 import { loadConfig } from "../src/config.js";
 import { KnowledgeClient, type KnowledgeApi } from "../src/knowledge/client.js";
@@ -22,7 +25,22 @@ const TIMEOUT_MESSAGE =
 const servers: Server[] = [];
 let app: FastifyInstance | undefined;
 
+/** Teto da espera por algo que tem de acontecer: não atrasa o teste que passa. */
+const WAIT = { timeout: 20_000 };
+
+beforeEach(() => {
+  // Só o que o código da casa usa. Sockets e o `poll` do vitest seguem no relógio de verdade.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+
+/** Espera a chamada ficar em curso e então faz o prazo acabar. */
+async function expire(inFlight: () => number, limitMs: number, calls = 1): Promise<void> {
+  await expect.poll(inFlight, WAIT).toBe(calls);
+  await vi.advanceTimersByTimeAsync(limitMs);
+}
+
 afterEach(async () => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   await app?.close();
   app = undefined;
@@ -90,12 +108,15 @@ describe("prazo da pergunta", () => {
         ANTHROPIC_API_URL: provider.url,
       }).llm,
     );
-    // Prazo folgado: o primeiro pedido ainda carrega o SDK do provedor.
     const agent = agentWith(new FakeKnowledge(() => contextOf([])), 2_000, model);
-    const error: unknown = await agent.ask("oi").catch((reason: unknown) => reason);
+    const failure = agent.ask("oi").catch((reason: unknown) => reason);
+    await expire(() => provider.requests, 1_999);
+    expect(provider.hungUp).toBe(0);
+    await vi.advanceTimersByTimeAsync(1);
+    const error = await failure;
     expect(error).toBeInstanceOf(TurnTimeoutError);
     expect((error as Error).message).toContain("passou do limite de 2 s");
-    await expect.poll(() => provider.hungUp).toBe(1);
+    await expect.poll(() => provider.hungUp, WAIT).toBe(1);
     expect(provider.requests).toBe(1);
   });
 
@@ -103,16 +124,18 @@ describe("prazo da pergunta", () => {
     const service = await hanging();
     const model = new ScriptedChatModel([search, say("Oi.")]);
     const agent = agentWith(clientOf(service.url), 200, model);
-    await expect(agent.ask("hooks?", { threadId: THREAD })).rejects.toThrow(TIMEOUT_MESSAGE);
-    await expect.poll(() => service.hungUp).toBe(1);
+    const failure = expect(agent.ask("hooks?", { threadId: THREAD })).rejects.toThrow(TIMEOUT_MESSAGE);
+    await expire(() => service.requests, 200);
+    await failure;
+    await expect.poll(() => service.hungUp, WAIT).toBe(1);
     expect(model.calls).toHaveLength(1);
     expect((await agent.ask("oi", { threadId: THREAD })).answer).toBe("Oi.");
   });
 
   it("vale também para a chamada ao npm", async () => {
-    let signal: AbortSignal | null | undefined;
+    const signals: (AbortSignal | null | undefined)[] = [];
     const fetch = (_url: unknown, init?: RequestInit) => {
-      signal = init?.signal;
+      signals.push(init?.signal);
       return new Promise<Response>(() => undefined);
     };
     const agent = new Agent({
@@ -127,8 +150,10 @@ describe("prazo da pergunta", () => {
       maxTurns: 10,
       turnTimeoutMs: 200,
     });
-    await expect(agent.ask("versão?")).rejects.toThrow(TurnTimeoutError);
-    expect(signal?.aborted).toBe(true);
+    const failure = expect(agent.ask("versão?")).rejects.toThrow(TurnTimeoutError);
+    await expire(() => signals.length, 200);
+    await failure;
+    expect(signals.map((signal) => signal?.aborted)).toEqual([true]);
   });
 
   it("conta a espera na fila da conversa, e quem desiste dela não trava a seguinte", async () => {
@@ -140,22 +165,50 @@ describe("prazo da pergunta", () => {
     const second = agent
       .ask("desisti", { threadId: THREAD, signal: leave.signal })
       .catch((error: unknown) => error);
+    // A terceira espera na fila até o fim do prazo dela, que é o mesmo da primeira.
+    const third = agent.ask("na fila", { threadId: THREAD }).catch((error: unknown) => error);
+    await expect.poll(() => service.requests, WAIT).toBe(1);
     leave.abort();
     // Sai da fila na hora, sem esperar a primeira nem chamar o modelo.
-    expect(await Promise.race([second, first])).toMatchObject({ message: "pergunta interrompida" });
+    expect(await second).toMatchObject({ message: "pergunta interrompida" });
+    // Sem dar vez a outro código entre os dois prazos: a terceira não chega a herdar a vez.
+    vi.advanceTimersByTime(400);
     expect(await first).toBe("prazo");
+    expect(await third).toBeInstanceOf(TurnTimeoutError);
+    expect((await agent.ask("oi", { threadId: THREAD })).answer).toBe("Oi.");
+    expect(model.calls).toHaveLength(2);
+  });
+
+  it("quem chega à fila já cancelado sai na hora, sem esperar a vez", async () => {
+    const service = await hanging();
+    const model = new ScriptedChatModel([search, say("Oi.")]);
+    const agent = agentWith(clientOf(service.url), 400, model);
+    let firstEnded = false;
+    const first = agent.ask("hooks?", { threadId: THREAD }).catch(() => (firstEnded = true));
+    await expect.poll(() => service.requests, WAIT).toBe(1);
+    // O relógio está parado: se esta esperasse a primeira, não terminaria nunca.
+    await expect(
+      agent.ask("cancelada", { threadId: THREAD, signal: AbortSignal.abort() }),
+    ).rejects.toThrow("pergunta interrompida");
+    expect(firstEnded).toBe(false);
+    await vi.advanceTimersByTimeAsync(400);
+    await first;
     expect((await agent.ask("oi", { threadId: THREAD })).answer).toBe("Oi.");
     expect(model.calls).toHaveLength(2);
   });
 
   it("a API responde 504 em português, e o streaming manda o evento de erro", async () => {
     const service = await hanging();
-    const model = new ScriptedChatModel([search]);
+    const model = new ScriptedChatModel([search, search]);
     const address = await serve(agentWith(clientOf(service.url), 200, model));
-    const response = await post(`${address}/v1/chat`);
+    const pending = post(`${address}/v1/chat`);
+    await expire(() => service.requests, 200);
+    const response = await pending;
     expect(response.status).toBe(504);
     expect(await response.json()).toEqual({ error: "timeout", message: TIMEOUT_MESSAGE });
-    const stream = await (await post(`${address}/v1/chat/stream`)).text();
+    const streaming = post(`${address}/v1/chat/stream`).then((reply) => reply.text());
+    await expire(() => service.requests, 200, 2);
+    const stream = await streaming;
     expect(stream).toContain(`event: error\ndata: ${JSON.stringify({ error: "timeout", message: TIMEOUT_MESSAGE })}`);
   });
 });
@@ -169,10 +222,10 @@ describe("quem fecha a página no meio", () => {
     const pending = post(`${address}${path}`, leave.signal)
       .then((response) => response.text())
       .catch(() => "saiu");
-    await expect.poll(() => service.requests).toBe(1);
+    await expect.poll(() => service.requests, WAIT).toBe(1);
     leave.abort();
     expect(await pending).toBe("saiu");
-    await expect.poll(() => service.hungUp).toBe(1);
+    await expect.poll(() => service.hungUp, WAIT).toBe(1);
     expect(model.calls).toHaveLength(1);
     expect((await fetch(`${address}/health`)).status).toBe(200);
   });
@@ -198,18 +251,23 @@ describe("LLM_TIMEOUT_MS no Google", () => {
       return aborted(init.signal);
     });
     const model = await google();
-    await expect(model.invoke([new HumanMessage("oi")])).rejects.toThrow(MESSAGE);
+    const invoked = expect(model.invoke([new HumanMessage("oi")])).rejects.toThrow(MESSAGE);
+    await expire(() => signals.length, 150);
+    await invoked;
     const read = async () => {
       for await (const chunk of await model.stream([new HumanMessage("oi")])) expect(chunk).toBeUndefined();
     };
-    await expect(read()).rejects.toThrow(MESSAGE);
-    expect(signals.length).toBeGreaterThanOrEqual(2);
+    const streamed = expect(read()).rejects.toThrow(MESSAGE);
+    await expire(() => signals.length, 150, 2);
+    await streamed;
     expect(signals.every((signal) => signal.aborted)).toBe(true);
   });
 
   it("resposta que para no meio é erro, e não resposta curta", async () => {
     const event = { candidates: [{ content: { role: "model", parts: [{ text: "Metade" }] }, index: 0 }] };
+    let requests = 0;
     vi.stubGlobal("fetch", (_url: unknown, init: { signal: AbortSignal }) => {
+      requests += 1;
       const body = new ReadableStream({
         start(controller) {
           controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\r\n\r\n`));
@@ -219,6 +277,8 @@ describe("LLM_TIMEOUT_MS no Google", () => {
       return Promise.resolve(new Response(body, { headers: { "content-type": "text/event-stream" } }));
     });
     const agent = agentWith(new FakeKnowledge(() => contextOf([HOOKS_CHUNK])), 60_000, await google());
-    await expect(agent.ask("oi")).rejects.toThrow(MESSAGE);
+    const failure = expect(agent.ask("oi")).rejects.toThrow(MESSAGE);
+    await expire(() => requests, 150);
+    await failure;
   });
 });

@@ -248,10 +248,13 @@ function consultedSources(sources: Source[], numbers: number[]): Citation[] {
   return [...byUrl.values()].map(toCitation);
 }
 
-/** Nunca resolve; rejeita quando o sinal aborta. */
+/** Nunca resolve; rejeita quando o sinal aborta, ou já se ele chegou abortado. */
 function aborted(signal?: AbortSignal): Promise<never> {
   return new Promise((_resolve, reject) => {
-    signal?.addEventListener("abort", () => { reject(new Error("pergunta interrompida")); }, { once: true });
+    const fail = () => { reject(new Error("pergunta interrompida")); };
+    // O evento não se repete para quem começa a ouvir depois.
+    if (signal?.aborted) fail();
+    else signal?.addEventListener("abort", fail, { once: true });
   });
 }
 
