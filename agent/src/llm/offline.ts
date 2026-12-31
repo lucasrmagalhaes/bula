@@ -56,7 +56,14 @@ export function respond(messages: BaseMessage[]): AIMessage {
     return new AIMessage("Não encontrei nada sobre isso nas fontes consultadas.");
   }
   const lines = found.slice(0, 3).map((item) => {
-    const excerpt = item.body.replace(/\s+/g, " ").slice(0, 280);
+    // Numa linha só, a cerca de código engoliria o item seguinte, e um índice como `lista[2]`
+    // passaria por citação.
+    const excerpt = item.body
+      .replace(/^\s*(?:```|~~~).*$/gm, "")
+      .replace(/\[(\d+)\]/g, "[ $1 ]")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 280);
     return `- ${item.title} [${item.n}]: ${excerpt}${item.body.length > 280 ? "…" : ""}`;
   });
   return new AIMessage(

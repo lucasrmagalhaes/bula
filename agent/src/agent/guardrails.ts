@@ -51,7 +51,11 @@ export const MESSAGES = {
 /** Acima disto, resposta sem consulta e sem fonte não passa. */
 export const DIRECT_ANSWER_MAX_CHARS = 400;
 
-const CITATION = /\[(\d{1,4})\]/g;
+/**
+ * Bloco de código, código em linha ou citação. O código entra só para ser pulado: `lista[1]`
+ * é índice, e não fonte. O bloco é reconhecido como na página de chat.
+ */
+const CODE_OR_CITATION = /(```[^\n`]*\n[\s\S]*?(?:```|$)|`[^`\n]+`)|[ \t]*\[(\d{1,4})\]/g;
 
 export interface JudgeInput {
   text: string;
@@ -66,13 +70,14 @@ export function judge(input: JudgeInput): Verdict {
   const known = new Map(input.sources.map((source) => [source.n, source]));
   const cited = new Set<number>();
   const text = input.text
-    .replace(CITATION, (match, digits: string) => {
+    .replace(CODE_OR_CITATION, (match, code: string | undefined, digits: string) => {
+      if (code !== undefined) return match;
       const n = Number(digits);
+      // Leva junto o espaço de antes, para não sobrar " ." no lugar da citação.
       if (!known.has(n)) return "";
       cited.add(n);
       return match;
     })
-    .replace(/[ \t]+([.,;:!?])/g, "$1")
     .trim();
 
   if (cited.size > 0) {
