@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import re
+from dataclasses import replace
+
 import pytest
 from conftest import FIXTURES, KITEQ
 from fakes import HashEmbedder
 
 from bula_knowledge.db import Database, IndexMismatchError
+from bula_knowledge.ingest.chunk import slugify
 from bula_knowledge.ingest.fetch import RawDocument, load_local
 from bula_knowledge.ingest.pipeline import ingest_source
 from bula_knowledge.ingest.sources import SOURCES, Source
@@ -106,3 +110,44 @@ def test_citation_url_by_kind_of_source() -> None:
         base_url="https://docs.example.test/",
     )
     assert published.url_for("guia/inicio.md", None) == "https://docs.example.test/guia/inicio.md"
+    # Nome de arquivo com `#`, `?` ou espaço não pode virar âncora nem consulta na URL.
+    assert published.url_for("guia/C# e F#?.md", None) == (
+        "https://docs.example.test/guia/C%23%20e%20F%23%3F.md"
+    )
+
+
+def test_mdx_on_github_is_cited_by_line(db: Database, embedder: HashEmbedder) -> None:
+    """O GitHub trata MDX como Markdown e, no meio do JSX, perde títulos e âncoras."""
+    text = "# API\n\n<Tabs>\n```ts\na\n```\n</Tabs>\n\n## Nullables\n\nAceita null."
+    document = RawDocument("packages/docs/content/api.mdx", text)
+    ingest_source(db, embedder, SOURCES["zod"], [document], "abc123")
+    chunks, _ = Searcher(db, embedder, candidates=30, rrf_k=60).search("nullables", k=1)
+    assert chunks[0].url == (
+        "https://github.com/colinhacks/zod/blob/abc123/packages/docs/content/api.mdx?plain=1#L9"
+    )
+    assert text.splitlines()[9 - 1] == "## Nullables"
+
+
+def test_every_citation_points_to_a_section_that_has_the_passage(searcher: Searcher) -> None:
+    documents = {document.path: document.text for document in load_local(FIXTURES)}
+    chunks, _ = searcher.search("retry job queue error install", k=20)
+    assert len({chunk.url.partition("#")[0] for chunk in chunks}) == len(documents)
+    for chunk in chunks:
+        path, _, anchor = chunk.url.partition("#")
+        sections = {
+            slugify(section.partition("\n")[0].lstrip("# ")): section
+            for section in re.split(r"(?m)^(?=#)", documents[path])
+        }
+        assert all(line in sections[anchor] for line in chunk.content.splitlines())
+
+
+def test_new_published_address_reaches_documents_that_did_not_change(
+    db: Database, embedder: HashEmbedder
+) -> None:
+    documents = load_local(FIXTURES)
+    ingest_source(db, embedder, KITEQ, documents, None)
+    moved = replace(KITEQ, base_url="https://docs.example.test")
+    report = ingest_source(db, embedder, moved, documents, None)
+    assert (report.unchanged, report.chunks_embedded) == (3, 0)
+    chunks, _ = Searcher(db, embedder, candidates=30, rrf_k=60).search("dead letter queue", k=1)
+    assert chunks[0].url == "https://docs.example.test/retries.md#dead-letter-queue"

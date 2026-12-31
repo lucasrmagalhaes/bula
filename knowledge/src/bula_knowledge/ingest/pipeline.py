@@ -21,7 +21,7 @@ from bula_knowledge.ingest.sources import Source
 
 # Entra no hash de cada documento. Mudou a divisão em trechos ou o texto vetorizado?
 # Suba este número: a próxima ingestão refaz tudo, em vez de pular o que "não mudou".
-PIPELINE_VERSION = 2
+PIPELINE_VERSION = 3
 
 
 @dataclass
@@ -85,6 +85,12 @@ def ingest_source(
             (source.id, current_paths),
         )
         report.removed = removed.rowcount
+        # Documento igual não é vetorizado de novo, mas o endereço dele pode ter mudado.
+        with conn.cursor() as cursor:
+            cursor.executemany(
+                "update documents set url = %s where source_id = %s and path = %s",
+                [(source.url_for(path, commit_sha), source.id, path) for path in current_paths],
+            )
         for document, digest, title, chunks, vectors in changed:
             conn.execute(
                 "delete from documents where source_id = %s and path = %s",
@@ -117,7 +123,7 @@ def ingest_source(
                             row[0],
                             ordinal,
                             chunk.heading_path,
-                            chunk.anchor,
+                            source.anchor_for(document.path, chunk.anchor, chunk.line),
                             chunk.content,
                             max(1, len(chunk.content) // 4),
                             np.asarray(vector, dtype=np.float32),

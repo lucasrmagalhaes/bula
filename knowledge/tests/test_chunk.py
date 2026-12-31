@@ -70,3 +70,29 @@ def test_full_heading_does_not_repeat_the_title() -> None:
     assert full_heading("Hooks", "Hooks › onRequest") == "Hooks › onRequest"
     assert full_heading("Hooks", "Hooks") == "Hooks"
     assert full_heading("Guia", "Instalação") == "Guia › Instalação"
+
+
+def test_generics_in_a_heading_stay_in_the_anchor() -> None:
+    # Âncoras copiadas do HTML que o GitHub gera para docs/Reference/TypeScript.md do Fastify.
+    text = (
+        "# TypeScript\n\n#### `getDecorator<T>`\n\na\n\n"
+        "##### fastify.FastifyPlugin< [Options][FastifyPluginOptions]>\n\nb\n\n"
+        "##### fastify.FastifyReply<[RawServer][RawServerGeneric], [RawReply](#rawreply)>\n\nc"
+    )
+    chunks = parse_document(text, fallback_title="x").chunks
+    assert [chunk.anchor for chunk in chunks] == [
+        "getdecoratort",
+        "fastifyfastifyplugin-options",
+        "fastifyfastifyreplyrawserver-rawreply",
+    ]
+    assert chunks[0].heading_path == "TypeScript › getDecorator<T>"
+
+
+def test_chunk_knows_the_line_of_its_heading_in_the_original_file() -> None:
+    text = (
+        "---\ntitle: Guia\n---\n\nabertura\n\n"
+        "{/* comentário\nde duas linhas */}\n\n<Tabs>\n## Uso\n\ncorpo\n</Tabs>\n"
+    )
+    chunks = parse_document(text, fallback_title="x").chunks
+    assert [(chunk.content, chunk.line) for chunk in chunks] == [("abertura", None), ("corpo", 11)]
+    assert text.splitlines()[11 - 1] == "## Uso"

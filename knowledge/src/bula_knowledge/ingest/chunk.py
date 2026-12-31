@@ -22,8 +22,9 @@ _JSX_TAG_LINE = re.compile(r"^\s*</?[A-Z][\w.]*(\s[^>]*)?/?>\s*$")
 _MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 # Link por referência, `[texto][alvo]`: comum em título de referência de API.
 _MD_REFERENCE_LINK = re.compile(r"\[([^\]]+)\]\[[^\]]*\]")
-# Tag HTML de verdade. `\<` escapado é texto (um tipo genérico, por exemplo) e fica.
-_HTML_TAG = re.compile(r"(?<!\\)<[^>]+>")
+# Tag HTML de verdade. Ficam o `\<` escapado, o que está em código (`Lista<T>`) e o genérico que
+# abre com link (`Lista<[T][alvo]>`): são texto, e o GitHub os conta na âncora.
+_HTML_TAG = re.compile(r"(`[^`]*`)|(?<!\\)</?[A-Za-z][^<>]*>")
 _ESCAPED = re.compile(r"\\([\\`*_{}\[\]()<>#+\-.!|])")
 # Comentário de MDX, `{/* ... */}`. Pode ocupar várias linhas e esconder seções inteiras.
 _MDX_COMMENT = re.compile(r"\{/\*.*?\*/\}")
@@ -36,6 +37,8 @@ class ChunkDraft:
     heading_path: str
     anchor: str | None
     content: str
+    # Linha do título da seção no arquivo original, a partir de 1. Ausente antes do primeiro título.
+    line: int | None = None
 
 
 @dataclass(frozen=True)
@@ -44,16 +47,20 @@ class ParsedDocument:
     chunks: list[ChunkDraft]
 
 
+# Caminho de títulos, âncora, linha do título e linhas do corpo.
+Section = tuple[list[str], str | None, int | None, list[str]]
+
+
 def parse_document(text: str, *, fallback_title: str, max_chars: int = 1600) -> ParsedDocument:
     meta, body = _split_front_matter(text)
-    body = _strip_mdx(body)
-    sections = _split_sections(body)
+    skipped = text[: len(text) - len(body)].count("\n")
+    sections = _split_sections(_strip_mdx(body, first_line=skipped + 1))
     title = meta.get("title") or _first_h1(sections) or fallback_title
     chunks: list[ChunkDraft] = []
-    for path, anchor, lines in sections:
+    for path, anchor, line, lines in sections:
         heading_path = " › ".join(path) if path else title
         for piece in _pack(_blocks(lines), max_chars):
-            chunks.append(ChunkDraft(heading_path=heading_path, anchor=anchor, content=piece))
+            chunks.append(ChunkDraft(heading_path, anchor, piece, line))
     return ParsedDocument(title=title, chunks=chunks)
 
 
@@ -82,14 +89,15 @@ def _split_front_matter(text: str) -> tuple[dict[str, str], str]:
     return meta, text[match.end() :]
 
 
-def _strip_mdx(body: str) -> str:
+def _strip_mdx(body: str, *, first_line: int = 1) -> list[tuple[int, str]]:
     """Remove o que é sintaxe de MDX e não conteúdo: `import`/`export`, linhas que só abrem
     ou fecham um componente JSX e comentários, inclusive os que escondem seções inteiras.
-    Dentro de bloco de código nada é mexido."""
-    kept: list[str] = []
+    Dentro de bloco de código nada é mexido. Cada linha que fica leva o número que tem no
+    arquivo original."""
+    kept: list[tuple[int, str]] = []
     in_fence = False
     in_comment = False
-    for raw_line in body.splitlines():
+    for number, raw_line in enumerate(body.splitlines(), start=first_line):
         line = raw_line
         if in_comment:
             end = line.find("*/}")
@@ -114,33 +122,35 @@ def _strip_mdx(body: str) -> str:
                 or _HTML_H1_LINE.match(line)
             ):
                 continue
-        kept.append(line)
-    return "\n".join(kept)
+        kept.append((number, line))
+    return kept
 
 
 def _clean_heading(raw: str) -> str:
-    text = _MD_LINK.sub(r"\1", raw)
+    # As tags saem antes dos links: depois, `<[T][alvo]>` viraria `<T>` e pareceria uma tag.
+    text = _HTML_TAG.sub(lambda match: match.group(1) or "", raw)
+    text = _MD_LINK.sub(r"\1", text)
     text = _MD_REFERENCE_LINK.sub(r"\1", text)
-    text = _HTML_TAG.sub("", text)
     text = _ESCAPED.sub(r"\1", text)
     return text.replace("`", "").replace("*", "").strip()
 
 
-def _split_sections(body: str) -> list[tuple[list[str], str | None, list[str]]]:
-    """Devolve (caminho de títulos, âncora, linhas) de cada seção, na ordem do documento."""
-    sections: list[tuple[list[str], str | None, list[str]]] = []
+def _split_sections(body: list[tuple[int, str]]) -> list[Section]:
+    """Devolve as seções na ordem do documento."""
+    sections: list[Section] = []
     stack: list[tuple[int, str]] = []
     anchor: str | None = None
+    heading_line: int | None = None
     seen: dict[str, int] = {}
     current: list[str] = []
     in_fence = False
 
     def flush() -> None:
         if any(line.strip() for line in current):
-            sections.append(([title for _, title in stack], anchor, list(current)))
+            sections.append(([title for _, title in stack], anchor, heading_line, list(current)))
         current.clear()
 
-    for line in body.splitlines():
+    for number, line in body:
         if _FENCE.match(line):
             in_fence = not in_fence
         heading = None if in_fence else _HEADING.match(line)
@@ -153,6 +163,7 @@ def _split_sections(body: str) -> list[tuple[list[str], str | None, list[str]]]:
         while stack and stack[-1][0] >= level:
             stack.pop()
         stack.append((level, title))
+        heading_line = number
         base = slugify(title)
         count = seen.get(base, 0)
         seen[base] = count + 1
@@ -161,8 +172,8 @@ def _split_sections(body: str) -> list[tuple[list[str], str | None, list[str]]]:
     return sections
 
 
-def _first_h1(sections: list[tuple[list[str], str | None, list[str]]]) -> str | None:
-    for path, _, _ in sections:
+def _first_h1(sections: list[Section]) -> str | None:
+    for path, *_ in sections:
         if path:
             return path[0]
     return None
