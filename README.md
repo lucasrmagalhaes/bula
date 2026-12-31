@@ -219,7 +219,7 @@ cd knowledge && uv run python eval/citations.py --report eval/reports/citations.
 
 ## Avaliações com modelo pago: não reproduzidas
 
-As avaliações abaixo gastam tokens de um provedor. Elas rodaram em novembro e dezembro de 2026, mas o relatório não foi guardado no repositório, então os números saíram deste arquivo (continuam no histórico do git). Para voltarem, precisam de uma execução nova com o relatório junto.
+As avaliações abaixo gastam tokens de um provedor, e nenhuma tem relatório guardado no repositório. As do workflow e da resposta final rodaram em novembro e dezembro de 2026; como não dá para conferir, os números delas saíram deste arquivo (continuam no histórico do git). Para voltarem, precisam de uma execução nova com o relatório junto.
 
 | Avaliação | Comando | O que mede |
 | --- | --- | --- |
