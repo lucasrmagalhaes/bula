@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 from conftest import FIXTURES, KITEQ
 from fakes import HashEmbedder
+from psycopg.conninfo import make_conninfo
 
 from bula_knowledge.db import Database, IndexMismatchError
 from bula_knowledge.ingest.chunk import slugify
@@ -151,3 +154,47 @@ def test_new_published_address_reaches_documents_that_did_not_change(
     assert (report.unchanged, report.chunks_embedded) == (3, 0)
     chunks, _ = Searcher(db, embedder, candidates=30, rrf_k=60).search("dead letter queue", k=1)
     assert chunks[0].url == "https://docs.example.test/retries.md#dead-letter-queue"
+
+
+@pytest.fixture
+def by_index(indexed: Database, embedder: HashEmbedder, tmp_path: Path) -> Iterator[Database]:
+    """O mesmo banco, com o planejador levado a usar o índice HNSW, como num corpus grande."""
+    many = Source(id="muitos", title="Muitos", repo="local", ref="local", license="-", prefix="")
+    text = "".join(f"## Fila {i}\n\nretry job queue {i}\n\n" for i in range(150))
+    ingest_source(indexed, embedder, many, [RawDocument("muitos.md", text)], None)
+    uri = make_conninfo(
+        indexed.pool.conninfo, options="-c enable_seqscan=off -c enable_sort=off -c jit=off"
+    )
+    db = Database(uri, tmp_path)
+    yield db
+    db.close()
+
+
+def test_vector_index_returns_every_candidate_asked_for(
+    by_index: Database, embedder: HashEmbedder
+) -> None:
+    searcher = Searcher(by_index, embedder, candidates=100, rrf_k=60)
+    assert len(searcher.search("retry job queue", k=100, mode="vector")[0]) == 100
+
+
+def test_source_filter_is_not_starved_by_a_bigger_source(
+    by_index: Database, embedder: HashEmbedder
+) -> None:
+    # Os 150 vizinhos mais próximos são da outra fonte: o índice sozinho devolveria nada.
+    searcher = Searcher(by_index, embedder, candidates=30, rrf_k=60)
+    chunks, _ = searcher.search("retry job queue", k=5, mode="vector", sources=["kiteq"])
+    assert len(chunks) == 5
+    assert {chunk.source for chunk in chunks} == {"kiteq"}
+
+
+def test_tie_does_not_depend_on_which_document_was_ingested_last(
+    db: Database, embedder: HashEmbedder
+) -> None:
+    text = "# Filas\n\nO worker drena a fila."
+    twins = [RawDocument("a.md", text), RawDocument("b.md", text)]
+    ingest_source(db, embedder, KITEQ, twins, None)
+    # `a.md` muda e volta: o trecho dele ganha um id maior que o de `b.md`.
+    ingest_source(db, embedder, KITEQ, [RawDocument("a.md", "# Outro\n\nx"), twins[1]], None)
+    ingest_source(db, embedder, KITEQ, twins, None)
+    chunks, _ = Searcher(db, embedder, candidates=30, rrf_k=60).search("drena", k=2, mode="lexical")
+    assert [chunk.url for chunk in chunks] == ["a.md#filas", "b.md#filas"]

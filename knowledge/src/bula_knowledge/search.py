@@ -20,7 +20,10 @@ from __future__ import annotations
 import time
 
 import numpy as np
+from psycopg.errors import QueryCanceled
+from psycopg_pool import PoolTimeout
 
+from bula_knowledge.budget import check_budget
 from bula_knowledge.db import Database
 from bula_knowledge.embeddings import Embedder
 from bula_knowledge.schemas import Chunk, SearchMode
@@ -47,10 +50,10 @@ question as (
 vec as (
   select c.id,
          c.embedding <=> %(embedding)s::vector as distance,
-         row_number() over (order by c.embedding <=> %(embedding)s::vector) as rank
+         row_number() over (order by {distance}) as rank
   from chunks c
   where %(use_vector)s and c.document_id in (select id from scope)
-  order by c.embedding <=> %(embedding)s::vector
+  order by {distance}
   limit %(candidates)s
 ),
 matched as (
@@ -63,10 +66,13 @@ matched as (
   group by c.id
 ),
 lex as (
-  select m.id, row_number() over (order by m.score desc, m.id) as rank
-  from matched m, question
+  select m.id, row_number() over (order by m.score desc, {place}) as rank
+  from matched m
+  join chunks c on c.id = m.id
+  join documents d on d.id = c.document_id
+  cross join question
   where m.weight >= %(min_coverage)s * question.weight
-  order by m.score desc, m.id
+  order by m.score desc, {place}
   limit %(candidates)s
 ),
 fused as (
@@ -88,9 +94,22 @@ select c.id, d.source_id, d.title, c.heading_path,
 from fused f
 join chunks c on c.id = f.id
 join documents d on d.id = c.document_id
-order by f.score desc, c.id
+order by f.score desc, {place}
 limit %(k)s
 """
+
+# Desempate pelo lugar do trecho no corpus. O id muda quando o documento é reindexado, e com ele a
+# ordem de um empate, que no RRF é comum: o 1º só vetorial e o 1º só textual têm a mesma nota.
+_PLACE = 'd.source_id collate "C", d.path collate "C", c.ordinal'
+_DISTANCE = "c.embedding <=> %(embedding)s::vector"
+# O índice HNSW é aproximado e devolve no máximo `ef_search` trechos: o padrão do pgvector (40)
+# perde vizinhos próximos, e o resultado mudava conforme o planejador usasse o índice ou não.
+_SEARCH = _SQL.format(distance=_DISTANCE, place=_PLACE)
+# Ele também só filtra depois de escolher os vizinhos, e uma fonte pequena sumia atrás de uma
+# grande. Com filtro, a soma tira o índice do caminho e a ordenação é exata.
+_SEARCH_FILTERED = _SQL.format(distance=f"({_DISTANCE}) + 0", place=_PLACE)
+_EF_SEARCH = 200
+_POOL_TIMEOUT_S = 30.0
 
 
 class Searcher:
@@ -133,8 +152,20 @@ class Searcher:
             "min_coverage": self._min_coverage,
             "k": k,
         }
-        with self._db.pool.connection() as conn:
-            rows = conn.execute(_SQL, params).fetchall()
+        remaining = check_budget()
+        try:
+            with self._db.pool.connection(timeout=remaining or _POOL_TIMEOUT_S) as conn:
+                conn.execute("select set_config('hnsw.ef_search', %s, true)", (str(_EF_SEARCH),))
+                left = check_budget()
+                if left is not None:
+                    conn.execute(
+                        "select set_config('statement_timeout', %s, true)",
+                        (str(int(left * 1000) + 1),),
+                    )
+                rows = conn.execute(_SEARCH_FILTERED if sources else _SEARCH, params).fetchall()
+        except (QueryCanceled, PoolTimeout):
+            check_budget()  # troca o erro do banco pelo do prazo, se foi ele que acabou
+            raise
         chunks = [
             Chunk(
                 id=row[0],

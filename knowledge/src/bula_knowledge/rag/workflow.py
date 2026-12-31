@@ -23,6 +23,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
+from bula_knowledge.budget import RunStoppedError, check_budget
 from bula_knowledge.config import Settings
 from bula_knowledge.llm import StructuredLlm
 from bula_knowledge.rag.prompts import GRADE_SYSTEM, REWRITE_SYSTEM
@@ -112,6 +113,7 @@ class RagWorkflow:
     # --- nós ---------------------------------------------------------------
 
     def _rewrite(self, state: RagState) -> dict[str, Any]:
+        check_budget()
         started = time.perf_counter()
         question = state["question"]
         queries = [question]
@@ -128,6 +130,8 @@ class RagWorkflow:
                 cleaned = list(dict.fromkeys(q.strip() for q in plan.queries if q.strip()))
                 queries = cleaned[:3] or [question]
                 usage = _usage(spent)
+            except RunStoppedError:
+                raise
             except Exception:
                 # A reescrita é uma melhoria, não um requisito: sem ela, busca a pergunta crua.
                 log.warning("rewrite falhou; buscando a pergunta original", exc_info=True)
@@ -152,11 +156,13 @@ class RagWorkflow:
             for rank, chunk in enumerate(chunks, start=1):
                 scores[chunk.id] = scores.get(chunk.id, 0.0) + 1.0 / (self._settings.rrf_k + rank)
                 found.setdefault(chunk.id, chunk)
-        ordered = sorted(found.values(), key=lambda chunk: (-scores[chunk.id], chunk.id))[:limit]
+        # No empate vale a ordem em que a busca devolveu, e não o id, que muda na reindexação.
+        ordered = sorted(found.values(), key=lambda chunk: -scores[chunk.id])[:limit]
         candidates = [chunk.model_copy(update={"score": scores[chunk.id]}) for chunk in ordered]
         return {"candidates": candidates, "timings": {"retrieve": _elapsed(started)}}
 
     def _grade(self, state: RagState) -> dict[str, Any]:
+        check_budget()
         started = time.perf_counter()
         candidates = state.get("candidates", [])
         top = self._settings.search_k
@@ -177,6 +183,8 @@ class RagWorkflow:
                 chosen = set(grade.relevant_ids)
                 relevant = [c for c in candidates if c.id in chosen][:top]
                 usage = _usage(spent)
+            except RunStoppedError:
+                raise
             except Exception:
                 log.warning("grade falhou; devolvendo os primeiros da busca", exc_info=True)
                 degraded = True
