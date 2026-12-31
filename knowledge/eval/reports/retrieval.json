@@ -1,0 +1,1718 @@
+{
+  "at": "2026-12-31T19:10:55+00:00",
+  "golden_sha256": "4a5080aa4021b830f7db15230f7d6426b067acbbbaf3fb5f2f167b138a3b1641",
+  "params": {
+    "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "corpus": "fastify@v5.12.8, zod@v4.6.7",
+    "rrf_k": "60",
+    "candidates": "30",
+    "lexical_min_coverage": "0.35",
+    "golden": "golden.jsonl"
+  },
+  "sources": [
+    {
+      "id": "fastify",
+      "ref": "v5.12.8",
+      "commit_sha": "0c7413a8332a7892e12dcc351c27a190fefc0053",
+      "documents": 42,
+      "chunks": 832
+    },
+    {
+      "id": "zod",
+      "ref": "v4.6.7",
+      "commit_sha": "b500a2ee95134f81d74da7911d7378dd2853d042",
+      "documents": 17,
+      "chunks": 349
+    }
+  ],
+  "environment": {
+    "python": "3.12.3",
+    "machine": "x86_64",
+    "fastembed": "0.10.1",
+    "onnxruntime": "1.32.0",
+    "pgvector": "0.5.1"
+  },
+  "results": [
+    {
+      "mode": "hybrid",
+      "k": 5,
+      "metrics": {
+        "hit_rate_at_5": 0.8182,
+        "mrr_at_5": 0.7053,
+        "latency_p50_ms": 18.15,
+        "latency_p95_ms": 28.3,
+        "cases": 44.0,
+        "hit_rate_at_5_lang_en": 0.9167,
+        "hit_rate_at_5_lang_pt": 0.7,
+        "hit_rate_at_5_kind_identifier": 1.0,
+        "hit_rate_at_5_kind_paraphrase": 0.75
+      },
+      "cases": [
+        {
+          "id": "fastify-hooks-en",
+          "question": "How do I run code before every request in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 24.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server"
+          ]
+        },
+        {
+          "id": "fastify-hooks-pt",
+          "question": "Como executo um código antes de cada requisição no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 31.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/index.md#where-to-start"
+          ]
+        },
+        {
+          "id": "fastify-plugin-en",
+          "question": "How do I register a plugin in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 42.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin"
+          ]
+        },
+        {
+          "id": "fastify-plugin-pt",
+          "question": "Como registro um plugin no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 16.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Write-Plugin.md#how-to-write-a-good-plugin"
+          ]
+        },
+        {
+          "id": "fastify-decorators-en",
+          "question": "How can I add a custom property to the request object?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 23.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#headers",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#log",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#add-custom-contenttypeparser-to-fastify-instance-and-define-endpoints"
+          ]
+        },
+        {
+          "id": "fastify-decorators-pt",
+          "question": "Como adiciono uma propriedade minha ao objeto de requisição?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 17.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#properties",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method"
+          ]
+        },
+        {
+          "id": "fastify-validation-en",
+          "question": "How do I validate the request body with a JSON schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 25.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#validate-your-data",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Routes.md#routes-options"
+          ]
+        },
+        {
+          "id": "fastify-validation-pt",
+          "question": "Como valido o corpo da requisição com um schema JSON?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 21.7,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L444"
+          ]
+        },
+        {
+          "id": "fastify-errors-en",
+          "question": "How do I customize the error response sent to the client?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 24.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#what-the-default-error-handler-sends",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#writeearlyhintshints-callback",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response"
+          ]
+        },
+        {
+          "id": "fastify-errors-pt",
+          "question": "Como personalizo a resposta de erro enviada ao cliente?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 20.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Lifecycle.md#reply-lifecycle"
+          ]
+        },
+        {
+          "id": "fastify-logging-en",
+          "question": "How do I enable logging and change the log level?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 19.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#environment-specific-configuration",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#basic-logging-setup"
+          ]
+        },
+        {
+          "id": "fastify-logging-pt",
+          "question": "Como habilito os logs e mudo o nível de log?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 16.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#using-custom-loggers",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging"
+          ]
+        },
+        {
+          "id": "fastify-testing-en",
+          "question": "How can I test my routes without starting the server?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 20.1,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#example"
+          ]
+        },
+        {
+          "id": "fastify-testing-pt",
+          "question": "Como testo minhas rotas sem subir o servidor?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 17.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#routing"
+          ]
+        },
+        {
+          "id": "fastify-serverless-en",
+          "question": "Can I deploy a Fastify application to AWS Lambda?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 16.9,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#appjs",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs"
+          ]
+        },
+        {
+          "id": "fastify-serverless-pt",
+          "question": "Posso publicar uma aplicação Fastify no AWS Lambda?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 18.5,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#aws"
+          ]
+        },
+        {
+          "id": "fastify-lifecycle-en",
+          "question": "In what order are the steps of a request executed?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 3,
+          "took_ms": 16.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#shutdown-lifecycle",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks"
+          ]
+        },
+        {
+          "id": "fastify-lifecycle-pt",
+          "question": "Em que ordem as etapas de uma requisição são executadas?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 19.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#the-solutionbusiness",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#thenfulfilled-rejected"
+          ]
+        },
+        {
+          "id": "zod-email-en",
+          "question": "How do I validate an email address with Zod?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 18.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L122",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L465"
+          ]
+        },
+        {
+          "id": "zod-email-pt",
+          "question": "Como valido um endereço de email com o Zod?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 24.5,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/index.mdx?plain=1#L108",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L674"
+          ]
+        },
+        {
+          "id": "zod-parse-en",
+          "question": "How do I validate data without throwing an exception when it is invalid?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 28.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/basics.mdx?plain=1#L57",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#custom-validator-best-practices",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#putting-it-to-thetest"
+          ]
+        },
+        {
+          "id": "zod-parse-pt",
+          "question": "Como valido um dado sem lançar exceção quando ele é inválido?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 15.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#conclusion",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2633",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#overview"
+          ]
+        },
+        {
+          "id": "zod-infer-en",
+          "question": "How do I get the TypeScript type from a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 23.4,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3278",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#json-schema-to-typescript",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typescript"
+          ]
+        },
+        {
+          "id": "zod-infer-pt",
+          "question": "Como obtenho o tipo TypeScript a partir de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 21.1,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#rawbody"
+          ]
+        },
+        {
+          "id": "zod-messages-en",
+          "question": "How do I change the error message of a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 17.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-customization.mdx?plain=1#L58",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#what-the-default-error-handler-sends"
+          ]
+        },
+        {
+          "id": "zod-messages-pt",
+          "question": "Como mudo a mensagem de erro de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 16.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#errors",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2435",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter"
+          ]
+        },
+        {
+          "id": "zod-jsonschema-en",
+          "question": "Can I convert a Zod schema into JSON Schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 18.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L463",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L15"
+          ]
+        },
+        {
+          "id": "zod-jsonschema-pt",
+          "question": "Consigo converter um schema do Zod em JSON Schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 18.8,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39"
+          ]
+        },
+        {
+          "id": "zod-migration-en",
+          "question": "What are the breaking changes when upgrading from Zod 3 to Zod 4?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 5,
+          "took_ms": 20.1,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/library-authors.mdx?plain=1#L74"
+          ]
+        },
+        {
+          "id": "zod-migration-pt",
+          "question": "Quais mudanças quebram compatibilidade ao migrar do Zod 3 para o Zod 4?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 19.7,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10"
+          ]
+        },
+        {
+          "id": "zod-metadata-en",
+          "question": "How do I attach a description or other metadata to a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 22.1,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L422",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L167",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "zod-metadata-pt",
+          "question": "Como associo uma descrição ou outros metadados a um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 14.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1516",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L167"
+          ]
+        },
+        {
+          "id": "id-fastify-error-code",
+          "question": "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 18.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#content-type-parser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#fastify-error-codes"
+          ]
+        },
+        {
+          "id": "id-fastify-notfound",
+          "question": "setNotFoundHandler",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 9.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#callnotfound",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#seterrorhandler"
+          ]
+        },
+        {
+          "id": "id-fastify-abort",
+          "question": "onRequestAbort",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 9.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#signal",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#hooks"
+          ]
+        },
+        {
+          "id": "id-fastify-hijack",
+          "question": "o que faz o reply.hijack",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 13.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#hijack",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#sent",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#headersobject"
+          ]
+        },
+        {
+          "id": "id-fastify-preserialization",
+          "question": "quando roda o preSerialization",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 11.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#prevalidation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#route-level-hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#diagnostics-channel-hooks"
+          ]
+        },
+        {
+          "id": "id-fastify-content-type",
+          "question": "addContentTypeParser",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 10.1,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#hascontenttypeparser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#addcontenttypeparser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#correct-usage"
+          ]
+        },
+        {
+          "id": "id-zod-tojsonschema",
+          "question": "z.toJSONSchema",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 12.0,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L140",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L300"
+          ]
+        },
+        {
+          "id": "id-zod-prettify",
+          "question": "z.prettifyError",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 10.2,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L604",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "id-zod-treeify",
+          "question": "para que serve o z.treeifyError",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 2,
+          "took_ms": 14.8,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L45",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L55",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L285"
+          ]
+        },
+        {
+          "id": "id-zod-registry",
+          "question": "z.registry",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 2,
+          "took_ms": 8.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L210",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L13",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L166"
+          ]
+        },
+        {
+          "id": "id-zod-codec",
+          "question": "como usar o z.codec",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 10.8,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L126",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L289",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "id-zod-discriminated",
+          "question": "discriminatedUnion",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 6.4,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1965",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2019",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L827"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "vector",
+      "k": 5,
+      "metrics": {
+        "hit_rate_at_5": 0.7273,
+        "mrr_at_5": 0.625,
+        "latency_p50_ms": 11.95,
+        "latency_p95_ms": 26.5,
+        "cases": 44.0,
+        "hit_rate_at_5_lang_en": 0.75,
+        "hit_rate_at_5_lang_pt": 0.7,
+        "hit_rate_at_5_kind_identifier": 0.9167,
+        "hit_rate_at_5_kind_paraphrase": 0.6562
+      },
+      "cases": [
+        {
+          "id": "fastify-hooks-en",
+          "question": "How do I run code before every request in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 11.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin"
+          ]
+        },
+        {
+          "id": "fastify-hooks-pt",
+          "question": "Como executo um código antes de cada requisição no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 11.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#test-your-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/index.md#where-to-start"
+          ]
+        },
+        {
+          "id": "fastify-plugin-en",
+          "question": "How do I register a plugin in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 8.9,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#plugin"
+          ]
+        },
+        {
+          "id": "fastify-plugin-pt",
+          "question": "Como registro um plugin no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 7.5,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#your-first-plugin",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Write-Plugin.md#how-to-write-a-good-plugin"
+          ]
+        },
+        {
+          "id": "fastify-decorators-en",
+          "question": "How can I add a custom property to the request object?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 14.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#request-1",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method"
+          ]
+        },
+        {
+          "id": "fastify-decorators-pt",
+          "question": "Como adiciono uma propriedade minha ao objeto de requisição?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 9.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#properties",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#properties",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method"
+          ]
+        },
+        {
+          "id": "fastify-validation-en",
+          "question": "How do I validate the request body with a JSON schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 8.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#body-content-type-validation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Getting-Started.md#validate-your-data"
+          ]
+        },
+        {
+          "id": "fastify-validation-pt",
+          "question": "Como valido o corpo da requisição com um schema JSON?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 14.9,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L3393",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L444"
+          ]
+        },
+        {
+          "id": "fastify-errors-en",
+          "question": "How do I customize the error response sent to the client?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 8.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#custom-error-handler-for-stream-replies",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#headerkey-value"
+          ]
+        },
+        {
+          "id": "fastify-errors-pt",
+          "question": "Como personalizo a resposta de erro enviada ao cliente?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 8.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#response",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Lifecycle.md#reply-lifecycle"
+          ]
+        },
+        {
+          "id": "fastify-logging-en",
+          "question": "How do I enable logging and change the log level?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 9.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#using-custom-loggers"
+          ]
+        },
+        {
+          "id": "fastify-logging-pt",
+          "question": "Como habilito os logs e mudo o nível de log?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 15.5,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#advanced-logger-configuration",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#using-custom-loggers",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging"
+          ]
+        },
+        {
+          "id": "fastify-testing-en",
+          "question": "How can I test my routes without starting the server?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 14.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#hasroute",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#routing"
+          ]
+        },
+        {
+          "id": "fastify-testing-pt",
+          "question": "Como testo minhas rotas sem subir o servidor?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 28.3,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#route",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#routing"
+          ]
+        },
+        {
+          "id": "fastify-serverless-en",
+          "question": "Can I deploy a Fastify application to AWS Lambda?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 29.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#aws",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs"
+          ]
+        },
+        {
+          "id": "fastify-serverless-pt",
+          "question": "Posso publicar uma aplicação Fastify no AWS Lambda?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 19.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#using-fastifyaws-lambda",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#lambdajs",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#aws"
+          ]
+        },
+        {
+          "id": "fastify-lifecycle-en",
+          "question": "In what order are the steps of a request executed?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 13.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#method",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#methods",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#introduction"
+          ]
+        },
+        {
+          "id": "fastify-lifecycle-pt",
+          "question": "Em que ordem as etapas de uma requisição são executadas?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 15.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#the-solutionbusiness",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#thenfulfilled-rejected"
+          ]
+        },
+        {
+          "id": "zod-email-en",
+          "question": "How do I validate an email address with Zod?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 11.0,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L674",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L122"
+          ]
+        },
+        {
+          "id": "zod-email-pt",
+          "question": "Como valido um endereço de email com o Zod?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 12.1,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/index.mdx?plain=1#L108",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L674"
+          ]
+        },
+        {
+          "id": "zod-parse-en",
+          "question": "How do I validate data without throwing an exception when it is invalid?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 4,
+          "took_ms": 15.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#error-handling",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation-messages-with-other-validation-libraries",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation-messages-with-other-validation-libraries"
+          ]
+        },
+        {
+          "id": "zod-parse-pt",
+          "question": "Como valido um dado sem lançar exceção quando ele é inválido?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 13.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#conclusion",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2633",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#overview"
+          ]
+        },
+        {
+          "id": "zod-infer-en",
+          "question": "How do I get the TypeScript type from a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 4,
+          "took_ms": 8.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#json-schema-to-ts"
+          ]
+        },
+        {
+          "id": "zod-infer-pt",
+          "question": "Como obtenho o tipo TypeScript a partir de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 11.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#api-type-system-documentation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typebox",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#rawbody"
+          ]
+        },
+        {
+          "id": "zod-messages-en",
+          "question": "How do I change the error message of a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 8.3,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-customization.mdx?plain=1#L58",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2546"
+          ]
+        },
+        {
+          "id": "zod-messages-pt",
+          "question": "Como mudo a mensagem de erro de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 8.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#errors",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2435",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#schemaerrorformatter"
+          ]
+        },
+        {
+          "id": "zod-jsonschema-en",
+          "question": "Can I convert a Zod schema into JSON Schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 12.4,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L567",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39"
+          ]
+        },
+        {
+          "id": "zod-jsonschema-pt",
+          "question": "Consigo converter um schema do Zod em JSON Schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 12.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L403",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39"
+          ]
+        },
+        {
+          "id": "zod-migration-en",
+          "question": "What are the breaking changes when upgrading from Zod 3 to Zod 4?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 13.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "zod-migration-pt",
+          "question": "Quais mudanças quebram compatibilidade ao migrar do Zod 3 para o Zod 4?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 14.8,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L51",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10"
+          ]
+        },
+        {
+          "id": "zod-metadata-en",
+          "question": "How do I attach a description or other metadata to a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 13.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L209",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L422"
+          ]
+        },
+        {
+          "id": "zod-metadata-pt",
+          "question": "Como associo uma descrição ou outros metadados a um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 13.0,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1516",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L167"
+          ]
+        },
+        {
+          "id": "id-fastify-error-code",
+          "question": "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 13.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#content-type-parser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#fastify-error-codes"
+          ]
+        },
+        {
+          "id": "id-fastify-notfound",
+          "question": "setNotFoundHandler",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 14.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#callnotfound",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#example-of-incorrect-usage"
+          ]
+        },
+        {
+          "id": "id-fastify-abort",
+          "question": "onRequestAbort",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 2,
+          "took_ms": 13.5,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#signal",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Detecting-When-Clients-Abort.md#conclusion"
+          ]
+        },
+        {
+          "id": "id-fastify-hijack",
+          "question": "o que faz o reply.hijack",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 8.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#hijack",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#sent",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#headersobject"
+          ]
+        },
+        {
+          "id": "id-fastify-preserialization",
+          "question": "quando roda o preSerialization",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 8.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#prevalidation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#route-level-hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#diagnostics-channel-hooks"
+          ]
+        },
+        {
+          "id": "id-fastify-content-type",
+          "question": "addContentTypeParser",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 11.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#hascontenttypeparser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#addcontenttypeparser",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#fastifyaddcontenttypeparser-rawserver-rawrequest"
+          ]
+        },
+        {
+          "id": "id-zod-tojsonschema",
+          "question": "z.toJSONSchema",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 11.2,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L39",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L140",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/index.mdx?plain=1#L75"
+          ]
+        },
+        {
+          "id": "id-zod-prettify",
+          "question": "z.prettifyError",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 7.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-customization.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "id-zod-treeify",
+          "question": "para que serve o z.treeifyError",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 2,
+          "took_ms": 26.5,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L45",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L55",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L285"
+          ]
+        },
+        {
+          "id": "id-zod-registry",
+          "question": "z.registry",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 8.9,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/changelog.mdx?plain=1#L694",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/zod.mdx?plain=1",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L285"
+          ]
+        },
+        {
+          "id": "id-zod-codec",
+          "question": "como usar o z.codec",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 7.6,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L126",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/codecs.mdx?plain=1#L289",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1"
+          ]
+        },
+        {
+          "id": "id-zod-discriminated",
+          "question": "discriminatedUnion",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 6.7,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L1965",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L2019",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L827"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "lexical",
+      "k": 5,
+      "metrics": {
+        "hit_rate_at_5": 0.4545,
+        "mrr_at_5": 0.3701,
+        "latency_p50_ms": 17.05,
+        "latency_p95_ms": 24.6,
+        "cases": 44.0,
+        "hit_rate_at_5_lang_en": 0.8333,
+        "hit_rate_at_5_lang_pt": 0.0,
+        "hit_rate_at_5_kind_identifier": 0.5833,
+        "hit_rate_at_5_kind_paraphrase": 0.4062
+      },
+      "cases": [
+        {
+          "id": "fastify-hooks-en",
+          "question": "How do I run code before every request in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 20.9,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#compile",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#add-a-dockerfile"
+          ]
+        },
+        {
+          "id": "fastify-hooks-pt",
+          "question": "Como executo um código antes de cada requisição no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 17.1,
+          "top": []
+        },
+        {
+          "id": "fastify-plugin-en",
+          "question": "How do I register a plugin in Fastify?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 14.1,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Plugins-Guide.md#register",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#fastifyfastifyregisterplugin-fastifyplugin-opts-fastifyregisteroptions"
+          ]
+        },
+        {
+          "id": "fastify-plugin-pt",
+          "question": "Como registro um plugin no Fastify?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 12.1,
+          "top": []
+        },
+        {
+          "id": "fastify-decorators-en",
+          "question": "How can I add a custom property to the request object?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 20.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#add-custom-contenttypeparser-to-fastify-instance-and-define-endpoints",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Request.md#headers",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#fastifyfastifyrequest-requestgeneric-rawserver-rawrequest"
+          ]
+        },
+        {
+          "id": "fastify-decorators-pt",
+          "question": "Como adiciono uma propriedade minha ao objeto de requisição?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 19.1,
+          "top": []
+        },
+        {
+          "id": "fastify-validation-en",
+          "question": "How do I validate the request body with a JSON schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 17.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#body-content-type-validation",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#core-concepts",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Validation-and-Serialization.md#validation"
+          ]
+        },
+        {
+          "id": "fastify-validation-pt",
+          "question": "Como valido o corpo da requisição com um schema JSON?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 17.0,
+          "top": []
+        },
+        {
+          "id": "fastify-errors-en",
+          "question": "How do I customize the error response sent to the client?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 24.6,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#seterrorhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Routes.md#routes-options",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#writeearlyhintshints-callback"
+          ]
+        },
+        {
+          "id": "fastify-errors-pt",
+          "question": "Como personalizo a resposta de erro enviada ao cliente?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 18.3,
+          "top": []
+        },
+        {
+          "id": "fastify-logging-en",
+          "question": "How do I enable logging and change the log level?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 16.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Logging.md#enable-logging",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#disablerequestlogging",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Routes.md#routes-options"
+          ]
+        },
+        {
+          "id": "fastify-logging-pt",
+          "question": "Como habilito os logs e mudo o nível de log?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 16.6,
+          "top": []
+        },
+        {
+          "id": "fastify-testing-en",
+          "question": "How can I test my routes without starting the server?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 19.5,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#example",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Testing.md#testing-with-a-running-server",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#printroutes"
+          ]
+        },
+        {
+          "id": "fastify-testing-pt",
+          "question": "Como testo minhas rotas sem subir o servidor?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 11.5,
+          "top": []
+        },
+        {
+          "id": "fastify-serverless-en",
+          "question": "Can I deploy a Fastify application to AWS Lambda?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 21.4,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#google-cloud-run",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Serverless.md#appjs",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Ecosystem.md#community"
+          ]
+        },
+        {
+          "id": "fastify-serverless-pt",
+          "question": "Posso publicar uma aplicação Fastify no AWS Lambda?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 15.5,
+          "top": []
+        },
+        {
+          "id": "fastify-lifecycle-en",
+          "question": "In what order are the steps of a request executed?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 17.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#shutdown-lifecycle",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#requestreply-hooks",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#execution-order"
+          ]
+        },
+        {
+          "id": "fastify-lifecycle-pt",
+          "question": "Em que ordem as etapas de uma requisição são executadas?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 14.6,
+          "top": []
+        },
+        {
+          "id": "zod-email-en",
+          "question": "How do I validate an email address with Zod?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 13.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/api.mdx?plain=1#L286",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L122",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L465"
+          ]
+        },
+        {
+          "id": "zod-email-pt",
+          "question": "Como valido um endereço de email com o Zod?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 20.8,
+          "top": []
+        },
+        {
+          "id": "zod-parse-en",
+          "question": "How do I validate data without throwing an exception when it is invalid?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 2,
+          "took_ms": 24.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Prototype-Poisoning.md#putting-it-to-thetest",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/basics.mdx?plain=1#L57",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Delay-Accepting-Requests.md#hands-on"
+          ]
+        },
+        {
+          "id": "zod-parse-pt",
+          "question": "Como valido um dado sem lançar exceção quando ele é inválido?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 15.0,
+          "top": []
+        },
+        {
+          "id": "zod-infer-en",
+          "question": "How do I get the TypeScript type from a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 5,
+          "took_ms": 19.2,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#json-schema-to-typescript",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#typescript",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/TypeScript.md#getting-started"
+          ]
+        },
+        {
+          "id": "zod-infer-pt",
+          "question": "Como obtenho o tipo TypeScript a partir de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 18.2,
+          "top": []
+        },
+        {
+          "id": "zod-messages-en",
+          "question": "How do I change the error message of a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 15.8,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Guides/Migration-Guide-V4.md#error-handling-composition-3261",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L775",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L604"
+          ]
+        },
+        {
+          "id": "zod-messages-pt",
+          "question": "Como mudo a mensagem de erro de um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 13.9,
+          "top": []
+        },
+        {
+          "id": "zod-jsonschema-en",
+          "question": "Can I convert a Zod schema into JSON Schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 1,
+          "took_ms": 19.8,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L463",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L15",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L896"
+          ]
+        },
+        {
+          "id": "zod-jsonschema-pt",
+          "question": "Consigo converter um schema do Zod em JSON Schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 20.0,
+          "top": []
+        },
+        {
+          "id": "zod-migration-en",
+          "question": "What are the breaking changes when upgrading from Zod 3 to Zod 4?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 4,
+          "took_ms": 25.3,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/library-authors.mdx?plain=1#L74",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L10",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/versioning.mdx?plain=1#L69"
+          ]
+        },
+        {
+          "id": "zod-migration-pt",
+          "question": "Quais mudanças quebram compatibilidade ao migrar do Zod 3 para o Zod 4?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 17.1,
+          "top": []
+        },
+        {
+          "id": "zod-metadata-en",
+          "question": "How do I attach a description or other metadata to a schema?",
+          "lang": "en",
+          "kind": "paraphrase",
+          "rank": 3,
+          "took_ms": 30.1,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L451",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L422",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L167"
+          ]
+        },
+        {
+          "id": "zod-metadata-pt",
+          "question": "Como associo uma descrição ou outros metadados a um schema?",
+          "lang": "pt",
+          "kind": "paraphrase",
+          "rank": null,
+          "took_ms": 24.4,
+          "top": []
+        },
+        {
+          "id": "id-fastify-error-code",
+          "question": "FST_ERR_CTP_INVALID_MEDIA_TYPE",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 22.7,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#fastify-error-codes",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Errors.md#errors",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#content-type-parser"
+          ]
+        },
+        {
+          "id": "id-fastify-notfound",
+          "question": "setNotFoundHandler",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 10.1,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Server.md#setnotfoundhandler",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Reply.md#callnotfound"
+          ]
+        },
+        {
+          "id": "id-fastify-abort",
+          "question": "onRequestAbort",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 13.3,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#onrequestabort",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/Hooks.md#hooks"
+          ]
+        },
+        {
+          "id": "id-fastify-hijack",
+          "question": "o que faz o reply.hijack",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 17.3,
+          "top": []
+        },
+        {
+          "id": "id-fastify-preserialization",
+          "question": "quando roda o preSerialization",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 15.7,
+          "top": []
+        },
+        {
+          "id": "id-fastify-content-type",
+          "question": "addContentTypeParser",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 13.0,
+          "top": [
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#using-addcontenttypeparser-with-fastifyregister",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#correct-usage",
+            "https://github.com/fastify/fastify/blob/0c7413a8332a7892e12dcc351c27a190fefc0053/docs/Reference/ContentTypeParser.md#hascontenttypeparser"
+          ]
+        },
+        {
+          "id": "id-zod-tojsonschema",
+          "question": "z.toJSONSchema",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 12.2,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L166",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L155",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L140"
+          ]
+        },
+        {
+          "id": "id-zod-prettify",
+          "question": "z.prettifyError",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 1,
+          "took_ms": 14.0,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/error-formatting.mdx?plain=1#L93",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/v4/index.mdx?plain=1#L604"
+          ]
+        },
+        {
+          "id": "id-zod-treeify",
+          "question": "para que serve o z.treeifyError",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 20.2,
+          "top": []
+        },
+        {
+          "id": "id-zod-registry",
+          "question": "z.registry",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": 2,
+          "took_ms": 12.0,
+          "top": [
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/json-schema.mdx?plain=1#L166",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/metadata.mdx?plain=1#L225",
+            "https://github.com/colinhacks/zod/blob/b500a2ee95134f81d74da7911d7378dd2853d042/packages/docs/content/packages/mini.mdx?plain=1#L210"
+          ]
+        },
+        {
+          "id": "id-zod-codec",
+          "question": "como usar o z.codec",
+          "lang": "pt",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 16.6,
+          "top": []
+        },
+        {
+          "id": "id-zod-discriminated",
+          "question": "discriminatedUnion",
+          "lang": "en",
+          "kind": "identifier",
+          "rank": null,
+          "took_ms": 13.2,
+          "top": []
+        }
+      ]
+    }
+  ]
+}

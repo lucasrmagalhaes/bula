@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="mede o workflow de RAG com LLM, etapa por etapa (gasta tokens do provedor)",
     )
+    evaluate.add_argument("--report", type=Path, help="grava o relatório em JSON neste arquivo")
     evaluate.add_argument("--limit", type=int, help="usa só as N primeiras perguntas")
 
     args = parser.parse_args(argv)
@@ -175,15 +176,23 @@ def _sources(args: argparse.Namespace, settings: Settings) -> int:
 
 def _eval(args: argparse.Namespace, settings: Settings) -> int:
     from bula_knowledge.api import build_deps, list_sources
-    from bula_knowledge.evaluation.retrieval import evaluate, load_golden, log_to_mlflow
+    from bula_knowledge.evaluation.retrieval import (
+        build_report,
+        evaluate,
+        load_golden,
+        log_to_mlflow,
+    )
     from bula_knowledge.tracking import configure_mlflow
 
+    if args.workflow and args.report:
+        raise ValueError("--report ainda não vale com --workflow")
     cases = load_golden(args.golden)
     if args.limit:
         cases = cases[: args.limit]
     deps = build_deps(settings)
     try:
-        corpus = ", ".join(f"{s.id}@{s.ref}" for s in list_sources(deps.db))
+        sources = list_sources(deps.db)
+        corpus = ", ".join(f"{s.id}@{s.ref}" for s in sources)
         params = {
             "embedding_model": deps.embedder.name,
             "corpus": corpus,
@@ -198,6 +207,7 @@ def _eval(args: argparse.Namespace, settings: Settings) -> int:
         deps.searcher.search("warm up", k=1)
         if args.workflow:
             return _eval_workflow(args, settings, deps, cases, params)
+        results = []
         for mode in args.modes.split(","):
             # Sem isto, os modos seguintes achariam a pergunta já vetorizada e pareceriam
             # mais rápidos do que são.
@@ -205,10 +215,17 @@ def _eval(args: argparse.Namespace, settings: Settings) -> int:
             if clear_cache is not None:
                 clear_cache()
             result = evaluate(deps.searcher, cases, k=args.k, mode=mode.strip())
+            results.append(result)
             run_id = None if args.no_mlflow else log_to_mlflow(result, params)
             print(
                 json.dumps({"mode": mode, "run_id": run_id, **result.metrics}, ensure_ascii=False)
             )
+        if args.report:
+            report = build_report(results, params, sources, args.golden)
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            text = json.dumps(report, ensure_ascii=False, indent=2)
+            args.report.write_text(f"{text}\n", "utf-8")
+            print(f"relatório em {args.report}", file=sys.stderr)
     finally:
         deps.db.close()
     return 0
